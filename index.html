@@ -1,0 +1,2935 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <meta name="theme-color" content="#0b1d3a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="مختبر المؤرخ">
+    <title>أرشيف الأسرار — مختبر المؤرخ | الباحث عبدالله احمد</title>
+
+    <!-- Google Fonts: Tajawal for crisp UI & Amiri for scholarly/book typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Tajawal', 'sans-serif'],
+                        serif: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#07080d',
+                            900: '#0d1018',
+                            850: '#131824',
+                            800: '#1b2132',
+                            700: '#273047',
+                        },
+                        lapis: {
+                            950: '#061124',
+                            900: '#0b1d3a',
+                            800: '#132f5c',
+                        },
+                        papyrus: {
+                            50: '#fdfaf2',
+                            100: '#fbf5e6',
+                            200: '#f3e5c3',
+                            300: '#e2ca96',
+                        },
+                        gold: {
+                            300: '#f5dc98',
+                            400: '#e6be5c',
+                            500: '#d4a338',
+                            600: '#b38222',
+                            700: '#8a6014',
+                        }
+                    },
+                    boxShadow: {
+                        'gold-glow': '0 0 24px -6px rgba(212, 163, 56, 0.35)',
+                        'card': '0 12px 30px -12px rgba(0, 0, 0, 0.6)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Optional CDN helper for PDF assembly if available, backed by built-in multi-page PDF 1.4 encoder -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+
+    <style>
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #0d1018; }
+        ::-webkit-scrollbar-thumb { background: #273047; border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #d4a338; }
+
+        /* Subtle Ancient Grid Backdrop */
+        .bg-archive-grid {
+            background-image:
+                radial-gradient(circle at 15% 10%, rgba(212, 163, 56, 0.08), transparent 40%),
+                radial-gradient(circle at 85% 85%, rgba(19, 47, 92, 0.25), transparent 45%),
+                radial-gradient(rgba(212, 163, 56, 0.07) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 28px 28px;
+        }
+
+        .glass-card {
+            background: rgba(19, 24, 36, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(212, 163, 56, 0.18);
+        }
+
+        /* Ensure clean mobile touch response without crushing or overlapping buttons */
+        button, [role="button"], label.action-label {
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+            min-height: 44px;
+            user-select: none;
+        }
+        button:active, [role="button"]:active, label.action-label:active {
+            transform: scale(0.99);
+        }
+
+        /* =============================================================
+           EGYPTIAN MYTHOLOGY BOOK PAGE DESIGN (A5 Print Proportion)
+           ============================================================= */
+        .book-sheet {
+            background-color: #fbf5e6;
+            background-image:
+                radial-gradient(circle at top center, rgba(212, 163, 56, 0.1), transparent 58%),
+                repeating-linear-gradient(0deg, rgba(138, 96, 20, 0.025) 0px, rgba(138, 96, 20, 0.025) 1px, transparent 1px, transparent 28px);
+            color: #171923;
+            font-family: 'Amiri', serif;
+            width: 100%;
+            max-width: 620px;
+            aspect-ratio: 148 / 210;
+            min-height: 820px;
+            margin: 0 auto 2.25rem auto;
+            padding: 2rem 2.15rem;
+            box-shadow:
+                0 22px 50px rgba(0, 0, 0, 0.72),
+                0 0 0 1px rgba(179, 130, 34, 0.35),
+                inset 0 0 48px rgba(179, 130, 34, 0.08);
+            border-right: 6px solid #0b1d3a;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .myth-frame {
+            position: relative;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border: 1.5px solid rgba(138, 96, 20, 0.35);
+            padding: 1rem 1.15rem;
+            border-radius: 5px;
+        }
+
+        .myth-frame::before,
+        .myth-frame::after {
+            content: "❖ 𓊹 ❖";
+            position: absolute;
+            font-size: 10px;
+            color: #8a6014;
+            background: #fbf5e6;
+            padding: 0 6px;
+            letter-spacing: 2px;
+        }
+        .myth-frame::before { top: -8px; right: 16px; }
+        .myth-frame::after { bottom: -8px; left: 16px; }
+
+        .royal-egypt-cover {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: linear-gradient(165deg, #081429 0%, #0f2446 52%, #071122 100%);
+            color: #fdfaf2;
+            border: 3px double #d4a338;
+            outline: 1.5px solid rgba(245, 220, 152, 0.45);
+            outline-offset: -8px;
+            border-radius: 6px;
+            padding: 1.85rem 1.45rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cartouche-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.35rem 1.15rem;
+            border-radius: 999px;
+            border: 1.5px solid rgba(245, 220, 152, 0.75);
+            background: rgba(212, 163, 56, 0.14);
+            color: #f5dc98;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        @media (max-width: 640px) {
+            .book-sheet {
+                max-width: 100%;
+                aspect-ratio: auto;
+                min-height: 680px;
+                padding: 1.15rem 0.9rem;
+                border-right-width: 4px;
+            }
+            .myth-frame {
+                padding: 0.75rem 0.65rem;
+            }
+            .royal-egypt-cover {
+                padding: 1.35rem 0.95rem;
+            }
+        }
+
+        /* =============================================================
+           PRINT STYLESHEET (@media print)
+           ============================================================= */
+        @media print {
+            html, body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                width: 100% !important;
+                height: auto !important;
+                overflow: visible !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            body * {
+                visibility: hidden !important;
+            }
+            #print-staging-area, #print-staging-area * {
+                visibility: visible !important;
+            }
+            #print-staging-area {
+                position: relative !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                display: block !important;
+                background: #ffffff !important;
+            }
+            .print-page-item {
+                width: 148mm !important;
+                max-width: 100% !important;
+                min-height: 204mm !important;
+                margin: 0 auto !important;
+                padding: 10mm 11mm !important;
+                background: #fbf5e6 !important;
+                page-break-after: always !important;
+                break-after: page !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+                box-sizing: border-box !important;
+            }
+            .print-page-item:last-child {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+            @page {
+                size: A5 portrait;
+                margin: 3mm;
+            }
+        }
+    </style>
+</head>
+<body class="bg-obsidian-950 text-slate-100 font-sans antialiased selection:bg-gold-500/30 selection:text-gold-300 overflow-x-hidden">
+
+    <!-- Toast Notifications Container -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- =============================================================
+         CUSTOM MODAL DIALOG (Replaces alert / confirm)
+         ============================================================= -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-2xl max-w-md w-full p-6 border border-gold-500/35 shadow-2xl space-y-4">
+            <div class="flex items-center gap-3">
+                <div id="modal-icon-box" class="w-10 h-10 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center text-lg shrink-0">
+                    <i id="modal-icon" class="fa-solid fa-scroll"></i>
+                </div>
+                <h3 id="modal-title" class="text-lg font-extrabold text-white">تنبيه</h3>
+            </div>
+            <p id="modal-message" class="text-slate-300 text-sm leading-relaxed"></p>
+            <div id="modal-inputs" class="hidden space-y-3">
+                <input type="text" id="modal-input-main" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-gold-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none" placeholder="أدخل النص هنا...">
+                <textarea id="modal-input-sub" rows="2" class="hidden w-full bg-obsidian-950 border border-obsidian-700 focus:border-gold-500 rounded-xl px-4 py-2 text-xs text-white outline-none" placeholder="وصف مختصر للغرفة البحثية..."></textarea>
+            </div>
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button type="button" id="modal-cancel-btn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 bg-obsidian-800 hover:bg-obsidian-700 transition">إلغاء</button>
+                <button type="button" id="modal-confirm-btn" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-l from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-obsidian-950 shadow-gold-glow transition">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =============================================================
+         MOBILE / IPHONE PDF PREVIEW & SHARE MODAL
+         ============================================================= -->
+    <div id="pdf-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-2xl max-w-xl w-full p-5 sm:p-6 border border-gold-500/40 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+            <div class="flex items-center justify-between gap-3 pb-3 border-b border-obsidian-700">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-white">معاينة وحفظ ملف PDF على الهاتف</h3>
+                        <p class="text-xs text-slate-400">متوافق مع iPhone (Safari / Files) وأندرويد</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closePdfPreviewModal()" class="px-3 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-obsidian-800 transition" aria-label="إغلاق">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="bg-obsidian-950/85 border border-gold-500/25 rounded-xl p-3.5 text-xs text-slate-200 leading-relaxed space-y-1.5">
+                <div class="font-bold text-gold-300"><i class="fa-solid fa-mobile-screen ml-1"></i>خطوات الحفظ في تطبيق «الملفات» على iPhone:</div>
+                <p>1. اضغط على <strong>«مشاركة / حفظ في الملفات»</strong> أدناه، أو افتح نافذة المعاينة وقم <strong>بالتكبير بإصبعين (Pinch)</strong> ثم اضغط مشاركة ← <strong>حفظ في الملفات (Save to Files)</strong>.</p>
+                <p>2. كما تم بدء تنزيل ملف <code id="pdf-modal-filename" class="text-gold-300"></code> تلقائياً إن سمح المتصفح بذلك.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" id="btn-share-pdf-blob" onclick="shareGeneratedPdfBlob()" class="flex-1 min-w-[180px] px-4 py-3 rounded-xl bg-gradient-to-l from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-obsidian-950 font-black text-xs sm:text-sm shadow-gold-glow transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-share-from-square"></i>
+                    <span>مشاركة / حفظ في الملفات</span>
+                </button>
+
+                <button type="button" onclick="openStandalonePrintWindowFromCurrentRoom()" class="px-4 py-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-gold-300 border border-gold-500/35 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                    <span>فتح معاينة طباعة مستقلة</span>
+                </button>
+            </div>
+
+            <div id="pdf-preview-pages-list" class="space-y-4 pt-2"></div>
+        </div>
+    </div>
+
+    <!-- =============================================================
+         GMAIL BACKUP & SYNC MODAL
+         ============================================================= -->
+    <div id="gmail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-2xl max-w-xl w-full p-6 border border-gold-500/35 shadow-2xl max-h-[90vh] overflow-y-auto space-y-5">
+            <div class="flex items-center justify-between gap-3 pb-3 border-b border-obsidian-700">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 border border-rose-500/30 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-brands fa-google"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-white">حفظ البيانات والمزامنة مع حساب جيميل</h3>
+                        <p class="text-xs text-slate-400">حفظ أرشيف الباحث عبدالله احمد وتصديره واستعادته</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeGmailModal()" class="px-3 py-2 rounded-xl text-slate-400 hover:text-white hover:bg-obsidian-800 transition" aria-label="إغلاق">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label for="gmail-email-input" class="block text-xs font-bold text-gold-400 mb-1.5">بريد حساب جيميل (Gmail)</label>
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input type="email" id="gmail-email-input" dir="ltr" placeholder="abdullah.ahmed@gmail.com" class="flex-1 bg-obsidian-950 border border-obsidian-700 focus:border-gold-500 rounded-xl px-4 py-2.5 text-sm text-white outline-none text-left">
+                        <button type="button" onclick="saveGmailAddress()" class="px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-extrabold text-xs transition shrink-0">
+                            حفظ الحساب
+                        </button>
+                    </div>
+                    <p id="gmail-status-note" class="text-xs text-emerald-400 mt-1.5"></p>
+                </div>
+
+                <div class="bg-obsidian-950/75 border border-obsidian-800 rounded-xl p-4 text-xs text-slate-300 leading-relaxed space-y-1">
+                    <div class="font-bold text-gold-300"><i class="fa-solid fa-shield-check ml-1"></i>حماية البيانات والملكية الفكرية:</div>
+                    <p>يتم حفظ جميع الغرف والمصادر والحوارات وصفحات الكتاب تلقائياً في المتصفح، ويمكنك تنزيل نسخة احتياطية باسم حساب جيميل أو إرسال ملخص البحث عبر Gmail أو استعادة أي نسخة سابقة.</p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button" onclick="downloadGmailBackupFile()" class="px-4 py-3 rounded-xl bg-gradient-to-l from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-obsidian-950 font-extrabold text-xs shadow-gold-glow transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-cloud-arrow-down"></i>
+                        <span>تنزيل نسخة جيميل (.json)</span>
+                    </button>
+
+                    <button type="button" onclick="composeGmailSummary()" class="px-4 py-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-rose-300 border border-rose-500/30 font-bold text-xs transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-envelope"></i>
+                        <span>إرسال ملخص عبر Gmail</span>
+                    </button>
+
+                    <label class="action-label px-4 py-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-emerald-300 border border-emerald-500/30 font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-file-import"></i>
+                        <span>استيراد نسخة احتياطية</span>
+                        <input type="file" accept=".json" onchange="handleBackupImport(event); closeGmailModal();" class="hidden">
+                    </label>
+
+                    <button type="button" onclick="copySummaryToClipboard()" class="px-4 py-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-gold-300 border border-gold-500/30 font-bold text-xs transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-copy"></i>
+                        <span>نسخ ملخص البحث</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =============================================================
+         MANUAL SOURCE MODAL
+         ============================================================= -->
+    <div id="add-source-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-2xl max-w-lg w-full p-6 border border-gold-500/35 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between border-b border-obsidian-700 pb-3">
+                <h3 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-file-circle-plus text-gold-400"></i>
+                    <span>إضافة مصدر جديد إلى مخزن الغرفة</span>
+                </h3>
+                <button type="button" onclick="closeAddSourceModal()" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-obsidian-800 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-gold-400 mb-1">عنوان المصدر أو الوثيقة *</label>
+                    <input type="text" id="new-src-title" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" placeholder="مثال: بردية وادي الجرف أو نصوص الأهرام">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-gold-400 mb-1">نوع المصدر</label>
+                        <select id="new-src-type" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                            <option value="مخطوطة / بردية">مخطوطة / بردية</option>
+                            <option value="أثري">أثري</option>
+                            <option value="دراسة علمية">دراسة علمية</option>
+                            <option value="أسطورة / نص ديني">أسطورة / نص ديني</option>
+                            <option value="ملاحظة الباحث">ملاحظة الباحث</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gold-400 mb-1">الحقبة أو التاريخ</label>
+                        <input type="text" id="new-src-era" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" placeholder="مثال: الأسرة الرابعة — 2560 ق.م">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gold-400 mb-1">المرجع أو التوثيق</label>
+                    <input type="text" id="new-src-citation" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-xs text-white outline-none" placeholder="اسم البعثة أو الدور أو الباحث عبدالله احمد">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gold-400 mb-1">ملخص الأدلة والمعلومات *</label>
+                    <textarea id="new-src-summary" rows="4" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none resize-y" placeholder="اكتب تفاصيل المصدر أو الدليل التاريخي..."></textarea>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2">
+                <button type="button" onclick="closeAddSourceModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-300 bg-obsidian-800 hover:bg-obsidian-700 transition">إلغاء</button>
+                <button type="button" onclick="submitManualSource()" class="px-5 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-l from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-obsidian-950 shadow-gold-glow transition">حفظ في المخزن</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =============================================================
+         SCREEN 1: LOBBY / ISOLATED RESEARCH ROOMS DIRECTORY
+         ============================================================= -->
+    <div id="lobby-screen" class="min-h-screen bg-archive-grid flex flex-col">
+        <header class="glass-card border-b border-gold-500/20 px-4 sm:px-8 py-4 sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold-300 via-gold-500 to-gold-700 text-obsidian-950 flex items-center justify-center text-2xl shadow-gold-glow shrink-0">
+                        <i class="fa-solid fa-ankh"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h1 class="text-xl sm:text-2xl font-black text-white">أرشيف الأسرار — مختبر المؤرخ</h1>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-gold-500/15 text-gold-300 border border-gold-500/30">غرف بحث معزولة</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+                            الباحث الرئيسي: <strong class="text-gold-300">الباحث عبدالله احمد</strong>
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3">
+                    <button type="button" id="btn-install-pwa" onclick="triggerPwaInstall()" class="hidden px-4 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-extrabold transition flex items-center gap-2">
+                        <i class="fa-solid fa-mobile-screen-button"></i>
+                        <span>تثبيت على الهاتف</span>
+                    </button>
+                    <button type="button" onclick="openGmailModal()" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-rose-300 border border-rose-500/30 text-xs font-bold transition flex items-center gap-2">
+                        <i class="fa-brands fa-google text-rose-400"></i>
+                        <span id="lobby-gmail-label">حساب جيميل</span>
+                    </button>
+                    <button type="button" onclick="exportAllBackup()" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-slate-200 border border-obsidian-700 text-xs font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-download text-gold-400"></i>
+                        <span>نسخ احتياطي</span>
+                    </button>
+                    <label class="action-label px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-slate-200 border border-obsidian-700 text-xs font-bold transition flex items-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-upload text-gold-400"></i>
+                        <span>استعادة ملف</span>
+                        <input type="file" accept=".json" onchange="handleBackupImport(event)" class="hidden">
+                    </label>
+                    <button type="button" onclick="openCreateRoomModal()" class="px-5 py-2.5 rounded-xl bg-gradient-to-l from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-obsidian-950 font-extrabold text-xs sm:text-sm shadow-gold-glow transition flex items-center gap-2">
+                        <i class="fa-solid fa-folder-plus"></i>
+                        <span>غرفة بحث جديدة</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-8 py-8 space-y-8">
+            <div class="glass-card rounded-2xl p-6 sm:p-7 border border-gold-500/20 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="space-y-2 max-w-2xl">
+                    <h2 class="text-lg sm:text-2xl font-black text-white">مساحات التحقيق التاريخي المعزولة</h2>
+                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                        كل غرفة مستقلة تماماً بمصادرها وأفكارها وحواراتها وكتابها الخاص. ابدأ بغرفة <strong class="text-gold-300">لغز الأهرامات العظمى وأسرار البناء</strong> أو أنشئ غرفة جديدة لأي سر تاريخي آخر.
+                    </p>
+                </div>
+                <div class="flex items-center gap-5 bg-obsidian-950/75 px-5 py-4 rounded-2xl border border-obsidian-800 shrink-0">
+                    <div class="text-center">
+                        <div id="stat-rooms-count" class="text-2xl font-black text-gold-400">0</div>
+                        <div class="text-[11px] text-slate-400">غرفة بحث</div>
+                    </div>
+                    <div class="w-px h-9 bg-obsidian-800"></div>
+                    <div class="text-center">
+                        <div id="stat-sources-count" class="text-2xl font-black text-emerald-400">0</div>
+                        <div class="text-[11px] text-slate-400">مصدر محفوظ</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="rooms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </main>
+    </div>
+
+    <!-- =============================================================
+         SCREEN 2: ISOLATED ROOM WORKSPACE
+         ============================================================= -->
+    <div id="room-screen" class="hidden min-h-screen bg-archive-grid flex flex-col">
+        <!-- Upper Header & Action Bar -->
+        <header class="glass-card border-b border-gold-500/25 sticky top-0 z-30 shadow-xl">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <button type="button" onclick="returnToLobby()" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-gold-300 border border-gold-500/30 text-xs font-bold transition flex items-center gap-2 shrink-0">
+                            <i class="fa-solid fa-arrow-right"></i>
+                            <span>العودة إلى الغرف</span>
+                        </button>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 text-[10px] font-bold border border-emerald-500/30 shrink-0">غرفة معزولة</span>
+                                <h2 id="active-room-title" class="text-base sm:text-xl font-black text-white truncate"></h2>
+                                <button type="button" onclick="renameActiveRoom()" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-gold-300 hover:bg-obsidian-800 transition shrink-0" title="تعديل اسم الغرفة">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5 text-xs">
+                        <button type="button" onclick="openGmailModal()" class="px-3.5 py-2 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 text-rose-300 border border-rose-500/30 font-bold transition flex items-center gap-1.5">
+                            <i class="fa-brands fa-google text-rose-400"></i>
+                            <span>حفظ ومزامنة جيميل</span>
+                        </button>
+                        <span class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-obsidian-950/80 border border-obsidian-800 text-gold-300 font-bold">
+                            <i class="fa-solid fa-award text-gold-400"></i>
+                            <span>الباحث عبدالله احمد</span>
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Navigation Tabs Bar (Properly spaced with flex-wrap & gap) -->
+                <nav class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-obsidian-800/80" aria-label="أدوات الغرفة البحثية">
+                    <button type="button" id="tab-btn-ideas" onclick="switchRoomTab('ideas')" class="room-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2">
+                        <i class="fa-solid fa-feather-pointed"></i>
+                        <span>مساحة الأفكار والحوار</span>
+                    </button>
+
+                    <button type="button" id="tab-btn-search" onclick="switchRoomTab('search')" class="room-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <span>البحث وجلب المصادر</span>
+                    </button>
+
+                    <button type="button" id="tab-btn-vault" onclick="switchRoomTab('vault')" class="room-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-vault"></i>
+                        <span>مخزن المصادر</span>
+                        <span id="badge-vault-count" class="px-2 py-0.5 rounded-full text-[11px] font-black bg-gold-500/20 text-gold-300">0</span>
+                    </button>
+
+                    <button type="button" id="tab-btn-analysis" onclick="switchRoomTab('analysis')" class="room-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>الاستدلال والتحليل</span>
+                    </button>
+
+                    <button type="button" id="tab-btn-book" onclick="switchRoomTab('book')" class="room-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-book-open"></i>
+                        <span>الكتاب والطباعة PDF</span>
+                        <span id="badge-book-pages" class="px-2 py-0.5 rounded-full text-[11px] font-black bg-gold-500 text-obsidian-950">1</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Room Main Content -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+            <!-- =========================================================
+                 TAB 1: OPEN THINKING SPACE & AI EVIDENCE DIALOGUE
+                 ========================================================= -->
+            <section id="tab-panel-ideas" class="space-y-6">
+                <div class="glass-card rounded-2xl border border-gold-500/25 shadow-card overflow-hidden">
+                    <div class="bg-obsidian-900/95 px-5 py-3.5 border-b border-obsidian-800 flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-9 h-9 rounded-xl bg-gold-500/15 text-gold-400 flex items-center justify-center">
+                                <i class="fa-solid fa-pen-fancy"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm sm:text-base font-extrabold text-white">صفحة الأفكار والحوار البحثي المفتوحة</h3>
+                                <p class="text-[11px] text-slate-400">اكتب فرضياتك وتساؤلاتك بلا حدود للكلمات (يدعم عشرات الآلاف من الكلمات)</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2.5">
+                            <span id="ideas-counter" class="px-3 py-1.5 rounded-xl bg-obsidian-950 text-gold-300 border border-obsidian-800 text-xs font-bold">0 كلمة • 0 حرف</span>
+                            <button type="button" onclick="clearIdeasBox()" class="px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-slate-300 hover:text-rose-300 text-xs font-bold transition" title="مسح نص المسودة">
+                                <i class="fa-solid fa-eraser"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-5 sm:p-6 bg-obsidian-950/55">
+                        <textarea id="ideas-textarea" oninput="onIdeasChange()" rows="11" class="w-full bg-transparent text-slate-100 font-serif text-lg sm:text-xl leading-loose placeholder-slate-600 outline-none resize-y min-h-[260px]" placeholder="اكتب هنا أفكارك وتساؤلاتك التاريخية يا باحث عبدالله...&#10;مثال: كيف تلاقت روايات بردية وادي الجرف مع اكتشاف فرع النيل المندثر في تفسير نقل أحجار الأهرامات؟"></textarea>
+                    </div>
+
+                    <div class="bg-obsidian-900/95 px-5 py-4 border-t border-obsidian-800 flex flex-wrap items-center justify-between gap-3">
+                        <button type="button" id="btn-simulate-ai" onclick="runAIDialogueSimulation()" class="px-5 py-3 rounded-xl bg-gradient-to-l from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-obsidian-950 font-black text-xs sm:text-sm shadow-gold-glow transition flex items-center gap-2">
+                            <i class="fa-solid fa-brain"></i>
+                            <span>محاكاة الذكاء الاصطناعي وجلب الأدلة</span>
+                        </button>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button type="button" onclick="saveIdeasToVault()" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-emerald-300 border border-emerald-500/30 font-bold text-xs transition flex items-center gap-2">
+                                <i class="fa-solid fa-vault"></i>
+                                <span>إضافة إلى مخزن المصادر</span>
+                            </button>
+
+                            <button type="button" onclick="addIdeasDirectlyToBook()" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-gold-300 border border-gold-500/30 font-bold text-xs transition flex items-center gap-2">
+                                <i class="fa-solid fa-book-medical"></i>
+                                <span>إضافة مباشرة إلى صفحات الكتاب</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Dialogue & Evidence History -->
+                <div id="ai-dialogue-list" class="space-y-4"></div>
+            </section>
+
+            <!-- =========================================================
+                 TAB 2: ROOM SEARCH ENGINE & SOURCE DISCOVERY
+                 ========================================================= -->
+            <section id="tab-panel-search" class="hidden space-y-6">
+                <div class="glass-card rounded-2xl p-6 border border-gold-500/20 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-compass text-gold-400"></i>
+                                <span>محرك البحث التاريخي الخاص بالغرفة</span>
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">ابحث عن الأدلة والوثائق والنظريات وأضفها إلى مخزن هذه الغرفة بضغطة زر</p>
+                        </div>
+                        <button type="button" onclick="openAddSourceModal()" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-gold-300 border border-gold-500/30 text-xs font-bold transition flex items-center gap-2">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>إضافة مصدر يدوياً</span>
+                        </button>
+                    </div>
+
+                    <form onsubmit="handleRoomSearch(event)" class="flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-1">
+                            <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-gold-400"></i>
+                            <input type="text" id="room-search-input" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-gold-500 rounded-xl pr-11 pl-4 py-3 text-sm text-white outline-none" placeholder="ابحث عن برديات، نقوش، حفريات، أو دراسات علمية...">
+                        </div>
+                        <button type="submit" id="btn-room-search" class="px-6 py-3 rounded-xl bg-gradient-to-l from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-obsidian-950 font-extrabold text-xs sm:text-sm shadow-gold-glow transition flex items-center justify-center gap-2 shrink-0">
+                            <i class="fa-solid fa-search"></i>
+                            <span>بحث وجلب الأدلة</span>
+                        </button>
+                    </form>
+
+                    <div id="room-preset-queries" class="flex flex-wrap items-center gap-2 pt-1"></div>
+                </div>
+
+                <div id="room-search-results" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            </section>
+
+            <!-- =========================================================
+                 TAB 3: ROOM SOURCE VAULT
+                 ========================================================= -->
+            <section id="tab-panel-vault" class="hidden space-y-5">
+                <div class="glass-card rounded-2xl p-5 border border-gold-500/20 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-vault text-gold-400"></i>
+                                <span>مخزن مصادر الغرفة</span>
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">جميع المصادر والأدلة المحفوظة في هذه الغرفة مع إمكانية التحليل والإرسال للكتاب</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button type="button" onclick="openAddSourceModal()" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-gold-300 border border-gold-500/30 text-xs font-bold transition flex items-center gap-2">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>إضافة مصدر</span>
+                            </button>
+                            <button type="button" onclick="synthesizeRoomSources()" class="px-4 py-2.5 rounded-xl bg-gradient-to-l from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-obsidian-950 font-extrabold text-xs shadow-gold-glow transition flex items-center gap-2">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                <span>استنتاج وتحليل المصادر</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <i class="fa-solid fa-filter absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                        <input type="text" id="vault-filter-input" oninput="renderRoomVault()" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-gold-500 rounded-xl pr-9 pl-4 py-2.5 text-xs sm:text-sm text-white outline-none" placeholder="تصفية المصادر داخل الغرفة بالكلمات المفتاحية...">
+                    </div>
+                </div>
+
+                <div id="room-vault-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+            </section>
+
+            <!-- =========================================================
+                 TAB 4: CROSS-SOURCE DEDUCTION & SYNTHESIS
+                 ========================================================= -->
+            <section id="tab-panel-analysis" class="hidden space-y-5">
+                <div class="glass-card rounded-2xl p-5 border border-gold-500/25 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-scale-balanced text-gold-400"></i>
+                            <span>الاستدلال والربط التحليلي للمصادر</span>
+                        </h3>
+                        <p class="text-xs text-slate-400 mt-0.5">دمج ومقارنة أدلة الغرفة لاستخراج نتيجة بحثية متماسكة قابلة للتعديل والإدراج في الكتاب</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button type="button" onclick="synthesizeRoomSources(true)" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-gold-300 border border-gold-500/30 text-xs font-bold transition flex items-center gap-2">
+                            <i class="fa-solid fa-rotate"></i>
+                            <span>إعادة توليد التحليل</span>
+                        </button>
+                        <button type="button" onclick="sendAnalysisToBook()" class="px-5 py-2.5 rounded-xl bg-gradient-to-l from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-obsidian-950 font-extrabold text-xs shadow-gold-glow transition flex items-center gap-2">
+                            <i class="fa-solid fa-book-medical"></i>
+                            <span>إرسال التحليل إلى الكتاب</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-5 sm:p-6 border border-obsidian-700">
+                    <textarea id="analysis-textarea" oninput="saveAnalysisEdit()" rows="15" class="w-full bg-obsidian-950/75 border border-obsidian-800 focus:border-gold-500 rounded-xl p-5 text-slate-100 font-serif text-lg sm:text-xl leading-loose outline-none resize-y" placeholder="اضغط على زر (استنتاج وتحليل المصادر) لربط أدلة هذه الغرفة واستخراج النتيجة التحليلية هنا..."></textarea>
+                </div>
+            </section>
+
+            <!-- =========================================================
+                 TAB 5: ANCIENT EGYPTIAN BOOK STUDIO & PDF EXPORT
+                 ========================================================= -->
+            <section id="tab-panel-book" class="hidden space-y-6">
+                <div class="glass-card rounded-2xl p-5 border border-gold-500/30 space-y-4">
+                    <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 border-b border-obsidian-800 pb-4">
+                        <div>
+                            <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-crown text-gold-400"></i>
+                                <span>استوديو الكتاب الفرعوني والطباعة (PDF)</span>
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-0.5">
+                                هوية الأساطير المصرية • سعة تقريبية ~300 كلمة للصفحة للطباعة • الحقوق محفوظة لـ <strong class="text-gold-300">الباحث عبدالله احمد</strong>
+                            </p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button type="button" onclick="addBookPage()" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-emerald-300 border border-emerald-500/30 font-bold text-xs transition flex items-center gap-2">
+                                <i class="fa-solid fa-file-circle-plus"></i>
+                                <span>إضافة صفحة</span>
+                            </button>
+
+                            <button type="button" onclick="autoPaginateBook()" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-amber-300 border border-amber-500/30 font-bold text-xs transition flex items-center gap-2">
+                                <i class="fa-solid fa-wand-magic"></i>
+                                <span>توزيع تلقائي للصفحات</span>
+                            </button>
+
+                            <button type="button" onclick="insertBibliographyPage()" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-gold-300 border border-gold-500/30 font-bold text-xs transition flex items-center gap-2">
+                                <i class="fa-solid fa-list-ol"></i>
+                                <span>إدراج المراجع</span>
+                            </button>
+
+                            <button type="button" id="btn-download-phone-pdf" onclick="downloadArabicBookPDF()" class="px-4 py-2.5 rounded-xl bg-gradient-to-l from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-obsidian-950 font-black text-xs sm:text-sm shadow-gold-glow transition flex items-center gap-2">
+                                <i class="fa-solid fa-mobile-screen-button"></i>
+                                <span>تنزيل PDF للهاتف</span>
+                            </button>
+
+                            <button type="button" id="btn-print-book-pdf" onclick="printBookDocument()" class="px-4 py-2.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-gold-300 border border-gold-500/40 font-extrabold text-xs sm:text-sm transition flex items-center gap-2">
+                                <i class="fa-solid fa-print text-gold-400"></i>
+                                <span>طباعة / حفظ PDF</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Progress & Status Feedback Banner for PDF / Print -->
+                    <div id="book-pdf-banner" class="hidden rounded-xl px-4 py-3 bg-obsidian-950/90 border border-gold-500/35 text-xs text-gold-200 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span id="book-pdf-status-text" class="font-bold">جاري التجهيز...</span>
+                            <button type="button" onclick="document.getElementById('book-pdf-banner').classList.add('hidden')" class="text-slate-400 hover:text-white px-1.5">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-obsidian-800 overflow-hidden">
+                            <div id="book-pdf-progress-bar" class="h-full bg-gradient-to-l from-gold-400 to-gold-600 transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Editable Book Title, Subtitle & Author Rights -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label for="book-topic-input" class="block text-xs font-bold text-gold-400 mb-1">تسمية الموضوع البحثي (الغلاف والصفحات)</label>
+                            <input type="text" id="book-topic-input" oninput="onBookMetaChange()" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-gold-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label for="book-subtitle-input" class="block text-xs font-bold text-gold-400 mb-1">العنوان الفرعي / المحور الأسطوري</label>
+                            <input type="text" id="book-subtitle-input" oninput="onBookMetaChange()" class="w-full bg-obsidian-950 border border-obsidian-700 focus:border-gold-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                        </div>
+                        <div>
+                            <label for="book-author-input" class="block text-xs font-bold text-gold-400 mb-1">اسم الباحث وحفظ الحقوق</label>
+                            <input type="text" id="book-author-input" oninput="onBookMetaChange()" class="w-full bg-obsidian-950 border border-gold-500/50 rounded-xl px-3.5 py-2 text-sm text-gold-300 font-bold outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Rendered Cover + Numbered Book Sheets -->
+                <div id="book-sheets-container" class="space-y-8 pb-10"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Dedicated Print Staging Area -->
+    <div id="print-staging-area" class="hidden" dir="rtl"></div>
+
+    <!-- =============================================================
+         APPLICATION LOGIC
+         ============================================================= -->
+    <script>
+        const RESEARCHER_NAME = "الباحث عبدالله احمد";
+        const STORAGE_KEY = "archive_of_secrets_abdullah_v3";
+        const GMAIL_KEY = "archive_of_secrets_gmail_v1";
+        const PAGE_WORD_TARGET = 300;
+        const GEMINI_API_KEY = "";
+        const GEMINI_MODEL = "gemini-3-flash-preview";
+
+        const DEFAULT_ROOMS = [
+            {
+                id: "room-pyramids-secrets",
+                title: "لغز الأهرامات العظمى وأسرار البناء",
+                description: "بحث تاريخي وأسطوري يربط بردية وادي الجرف واكتشاف فرع النيل المندثر وتصوير الميونات الكونية ScanPyramids بأساطير الخلق والبعث في مصر القديمة.",
+                createdAt: "2026-12-01",
+                ideasText: "أبحث في الربط بين السجلات اللوجستية في بردية وادي الجرف واكتشاف فرع النيل المندثر وتصوير الميونات الكونية ScanPyramids، وكيف تتقاطع الهندسة المعمارية مع أساطير الصعود النجمي عند قدماء المصريين.",
+                dialogues: [
+                    {
+                        id: "dlg-1",
+                        time: "تحليل استهلالي جاهز",
+                        idea: "الربط بين بردية وادي الجرف وفرع النيل المندثر وتصوير الميونات الكونية ScanPyramids.",
+                        reply: `أهلاً بك يا ${RESEARCHER_NAME}. يمثل هذا الربط منهجاً استقصائياً متكاملاً يجمع بين الوثيقة المكتوبة والجيولوجيا والفيزياء الحديثة:\n\n1. بردية وادي الجرف: توثق يوميات المفتش "مرر" نقل كتل الحجر الجيري من طرة عبر الممرات المائية نحو موقع الهرم الأكبر في عهد الملك خوفو.\n2. فرع النيل المندثر: كشفت الدراسات الرادارية عن مجرى نيلي قديم كان يمتد بمحاذاة هضبة الجيزة، مما يفسر سهولة وصول السفن المحملة بالأحجار الضخمة.\n3. تصوير الميونات الكونية (ScanPyramids): أظهر فراغاً داخلياً كبيراً فوق البهو العظيم وممراً مخفياً خلف الواجهة الشمالية، مؤكداً وجود هندسة معمارية داخلية مدروسة لتوزيع الكتل وتخفيف الضغط.`
+                    }
+                ],
+                presets: [
+                    "بردية وادي الجرف ويوميات المفتش مرر",
+                    "اكتشاف فرع النيل المندثر قرب الأهرامات",
+                    "تصوير الميونات الكونية ScanPyramids وتجويف الهرم الأكبر",
+                    "الأساطير المصرية للبعث والنجوم في نصوص الأهرام"
+                ],
+                sources: [
+                    {
+                        id: "src-1",
+                        title: "بردية وادي الجرف (يوميات المفتش مرر)",
+                        type: "مخطوطة / بردية",
+                        era: "الأسرة الرابعة — نحو 2560 ق.م",
+                        citation: "حفريات وادي الجرف — بعثة بيير تاليه",
+                        summary: "أقدم بردية إدارية مكتشفة في مصر؛ تروي رحلات المفتش مرر وفريقه لنقل الحجر الجيري الأبيض من محاجر طرة عبر شبكة القنوات المائية إلى موقع بناء الهرم الأكبر."
+                    },
+                    {
+                        id: "src-2",
+                        title: "اكتشاف فرع النيل المندثر بمحاذاة الأهرامات",
+                        type: "دراسة علمية",
+                        era: "الدولة القديمة / المسوحات الجيوفيزيائية والرادارية",
+                        citation: "Communications Earth & Environment — دراسات المجرى النيلي المندثر",
+                        summary: "أثبتت صور الرادار الفضائي وعينات التربة وجود فرع مائي قديم للنيل مرّ قريباً من هضبة الجيزة، وشكّل شرياناً حيوياً لنقل المواد الثقيلة ومواد البناء."
+                    },
+                    {
+                        id: "src-3",
+                        title: "تصوير الميونات الكونية ScanPyramids",
+                        type: "دراسة علمية",
+                        era: "القرن الحادي والعشرون — الفيزياء الأثرية",
+                        citation: "مشروع ScanPyramids الدولي — Nature",
+                        summary: "اعتمد فريق البحث على جسيمات الميون الكونية لاختراق كتل الحجر الضخمة دون إتلاف الأثر، فاكتشف تجويفاً واسعاً فوق البهو العظيم وممراً خفياً في الهرم الأكبر."
+                    }
+                ],
+                analysisText: `دراسة تحليلية: تقاطع الأدلة الأثرية والجيولوجية والفيزيائية في لغز الأهرامات العظمى\nبقلم: ${RESEARCHER_NAME}\n\nتكشف مقاطعة بردية وادي الجرف مع اكتشاف فرع النيل المندثر ونتائج تصوير الميونات الكونية ScanPyramids أن بناء الأهرامات لم يكن مجرد جهد عضلي عشوائي، بل منظومة هندسية ولوجستية مترابطة. فبينما تمنحنا يوميات مرر شهادة معاصرة لحركة النقل، يفسر المجرى النيلي المندثر البنية المائية التي خدمت الموقع، وتفتح قياسات الميونات الكونية نافذة جديدة على الفراغات الداخلية للهرم الأكبر.`,
+                book: {
+                    title: "لغز الأهرامات العظمى وأسرار البناء",
+                    subtitle: "قراءة تاريخية وأسطورية في ضوء البرديات والمجاري المائية وتصوير الميونات الكونية",
+                    author: RESEARCHER_NAME,
+                    pages: [
+                        {
+                            id: "pg-1",
+                            heading: "الفصل الأول: شواهد البناء والأساطير الخالدة",
+                            body: "يُعد لغز الأهرامات العظمى من أعمق الملفات التاريخية التي تجمع بين الإعجاز المعماري والرمزية الأسطورية في مصر القديمة.\n\nتُظهر بردية وادي الجرف تفاصيل دقيقة حول نقل الأحجار، فيما يوضح اكتشاف فرع النيل المندثر كيف استُثمرت الممرات المائية في خدمة المشروع الملكي، بينما يضيف تصوير الميونات الكونية ScanPyramids معطيات حديثة حول البنية الداخلية للهرم الأكبر."
+                        }
+                    ]
+                }
+            }
+        ];
+
+        let appState = {
+            rooms: [],
+            activeRoomId: null,
+            activeTab: "ideas",
+            searchResults: [],
+            gmail: "",
+            lastPdfBlob: null,
+            lastPdfFileName: "Book_Abdullah_Ahmed.pdf",
+            deferredPwaPrompt: null
+        };
+
+        // =============================================================
+        // PWA MANIFEST & SERVICE WORKER REGISTRATION (MOBILE INSTALLABLE)
+        // =============================================================
+        function setupEmbeddedPWA() {
+            try {
+                const manifestObj = {
+                    name: "أرشيف الأسرار — مختبر المؤرخ",
+                    short_name: "مختبر المؤرخ",
+                    description: "منصة أبحاث تاريخية وأسطورية واستوديو كتاب PDF للباحث عبدالله احمد",
+                    start_url: "./",
+                    display: "standalone",
+                    background_color: "#07080d",
+                    theme_color: "#0b1d3a",
+                    dir: "rtl",
+                    lang: "ar",
+                    icons: [
+                        {
+                            src: "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0b1d3a"/><rect x="12" y="12" width="168" height="168" rx="30" fill="none" stroke="#d4a338" stroke-width="6"/><text x="96" y="122" font-size="84" text-anchor="middle" fill="#f5dc98">☥</text></svg>'),
+                            sizes: "192x192",
+                            type: "image/svg+xml"
+                        }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const linkEl = document.createElement("link");
+                linkEl.rel = "manifest";
+                linkEl.href = manifestUrl;
+                document.head.appendChild(linkEl);
+            } catch (_) {}
+
+            if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
+                try {
+                    const swCode = `
+                        const CACHE_NAME = 'historian-lab-cache-v1';
+                        self.addEventListener('install', (e) => {
+                            self.skipWaiting();
+                        });
+                        self.addEventListener('activate', (e) => {
+                            e.waitUntil(self.clients.claim());
+                        });
+                        self.addEventListener('fetch', (e) => {
+                            if (e.request.method !== 'GET') return;
+                            e.respondWith(
+                                fetch(e.request).catch(() => caches.match(e.request))
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: "application/javascript" });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                } catch (_) {}
+            }
+
+            window.addEventListener("beforeinstallprompt", (e) => {
+                e.preventDefault();
+                appState.deferredPwaPrompt = e;
+                const installBtn = document.getElementById("btn-install-pwa");
+                if (installBtn) installBtn.classList.remove("hidden");
+            });
+        }
+
+        async function triggerPwaInstall() {
+            if (appState.deferredPwaPrompt) {
+                appState.deferredPwaPrompt.prompt();
+                await appState.deferredPwaPrompt.userChoice.catch(() => {});
+                appState.deferredPwaPrompt = null;
+                document.getElementById("btn-install-pwa")?.classList.add("hidden");
+                return;
+            }
+            showDialog({
+                title: "تثبيت التطبيق على الهاتف",
+                message: "على iPhone (Safari): اضغط زر «مشاركة» ثم اختر «إضافة إلى الشاشة الرئيسية (Add to Home Screen)». وعلى أندرويد (Chrome): افتح القائمة العلوية واختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».",
+                icon: "fa-mobile-screen-button",
+                confirmText: "فهمت"
+            });
+        }
+
+        // =============================================================
+        // INITIALIZATION & SAFE STORAGE
+        // =============================================================
+        function initArchiveApp() {
+            setupEmbeddedPWA();
+
+            try {
+                const gRaw = localStorage.getItem(GMAIL_KEY);
+                if (gRaw) {
+                    const gObj = JSON.parse(gRaw);
+                    if (gObj && typeof gObj.email === "string") appState.gmail = gObj.email;
+                }
+            } catch (_) {}
+
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.rooms) && parsed.rooms.length > 0) {
+                        appState.rooms = parsed.rooms.map(normalizeRoom);
+                    } else {
+                        appState.rooms = cloneDefaultRooms();
+                    }
+                } else {
+                    appState.rooms = cloneDefaultRooms();
+                    persistState();
+                }
+            } catch (_) {
+                appState.rooms = cloneDefaultRooms();
+            }
+
+            refreshGmailUI();
+            renderLobbyScreen();
+        }
+
+        function cloneDefaultRooms() {
+            return JSON.parse(JSON.stringify(DEFAULT_ROOMS)).map(normalizeRoom);
+        }
+
+        function normalizeRoom(room) {
+            const safeTitle = String(room.title || "غرفة بحث تاريخية").trim();
+            const pages = Array.isArray(room.book?.pages) && room.book.pages.length > 0
+                ? room.book.pages.map((p, idx) => ({
+                    id: p.id || `pg-${idx + 1}-${Date.now()}`,
+                    heading: String(p.heading || p.chapterTitle || `الفصل ${idx + 1}`),
+                    body: String(p.body || p.content || "")
+                }))
+                : [{ id: `pg-1-${Date.now()}`, heading: "الفصل الأول", body: "" }];
+
+            return {
+                id: String(room.id || `room-${Date.now()}`),
+                title: safeTitle,
+                description: String(room.description || `بحث تاريخي حول ${safeTitle} — إعداد ${RESEARCHER_NAME}.`),
+                createdAt: String(room.createdAt || new Date().toISOString().split("T")[0]),
+                ideasText: String(room.ideasText || room.scratchpad || ""),
+                dialogues: Array.isArray(room.dialogues) ? room.dialogues : (Array.isArray(room.aiDialogues) ? room.aiDialogues.map(d => ({
+                    id: d.id || `dlg-${Date.now()}`,
+                    time: d.time || d.timestamp || "",
+                    idea: d.idea || d.userThought || "",
+                    reply: d.reply || d.aiResponse || ""
+                })) : []),
+                presets: Array.isArray(room.presets) && room.presets.length > 0 ? room.presets : [
+                    `مصادر ووثائق حول ${safeTitle}`,
+                    `اكتشافات أثرية عن ${safeTitle}`,
+                    `أسرار ونظريات ${safeTitle}`
+                ],
+                sources: Array.isArray(room.sources) ? room.sources : [],
+                analysisText: String(room.analysisText || room.deduction || ""),
+                book: {
+                    title: String(room.book?.title || room.book?.coverTitle || safeTitle),
+                    subtitle: String(room.book?.subtitle || room.book?.coverSubtitle || room.description || ""),
+                    author: String(room.book?.author || RESEARCHER_NAME).trim() || RESEARCHER_NAME,
+                    pages
+                }
+            };
+        }
+
+        function persistState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    rooms: appState.rooms,
+                    gmail: appState.gmail,
+                    savedAt: new Date().toISOString()
+                }));
+            } catch (_) {
+                showToast("تعذر الحفظ التلقائي في ذاكرة المتصفح", "error");
+            }
+        }
+
+        function getCurrentRoom() {
+            return appState.rooms.find(r => r.id === appState.activeRoomId) || null;
+        }
+
+        // =============================================================
+        // LOBBY & ISOLATED ROOM NAVIGATION
+        // =============================================================
+        function renderLobbyScreen() {
+            appState.activeRoomId = null;
+            document.getElementById("lobby-screen").classList.remove("hidden");
+            document.getElementById("room-screen").classList.add("hidden");
+
+            const totalSources = appState.rooms.reduce((sum, r) => sum + (r.sources?.length || 0), 0);
+            document.getElementById("stat-rooms-count").textContent = appState.rooms.length;
+            document.getElementById("stat-sources-count").textContent = totalSources;
+
+            const grid = document.getElementById("rooms-grid");
+            grid.innerHTML = appState.rooms.map(room => {
+                const pagesCount = room.book?.pages?.length || 1;
+                return `
+                    <article onclick="openRoomWorkspace('${escapeAttr(room.id)}')" class="glass-card rounded-2xl p-6 border border-obsidian-700 hover:border-gold-500/60 transition cursor-pointer flex flex-col justify-between gap-5 shadow-card">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-gold-500/15 text-gold-300 border border-gold-500/30">
+                                    <i class="fa-solid fa-door-open ml-1"></i>غرفة معزولة
+                                </span>
+                                ${appState.rooms.length > 1 ? `
+                                    <button type="button" onclick="event.stopPropagation(); deleteRoomById('${escapeAttr(room.id)}')" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-obsidian-800 transition" title="حذف الغرفة">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                ` : ""}
+                            </div>
+
+                            <h3 class="text-lg sm:text-xl font-black text-white leading-snug">${escapeHTML(room.title)}</h3>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed line-clamp-3">${escapeHTML(room.description)}</p>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-3 gap-2 pt-3 border-t border-obsidian-800 text-center">
+                                <div class="bg-obsidian-950/75 rounded-xl py-2 px-1">
+                                    <div class="text-sm font-black text-white">${room.sources.length}</div>
+                                    <div class="text-[10px] text-slate-400">مصادر</div>
+                                </div>
+                                <div class="bg-obsidian-950/75 rounded-xl py-2 px-1">
+                                    <div class="text-sm font-black text-emerald-400">${room.dialogues.length}</div>
+                                    <div class="text-[10px] text-slate-400">حوارات</div>
+                                </div>
+                                <div class="bg-obsidian-950/75 rounded-xl py-2 px-1">
+                                    <div class="text-sm font-black text-gold-400">${pagesCount}</div>
+                                    <div class="text-[10px] text-slate-400">صفحات كتاب</div>
+                                </div>
+                            </div>
+
+                            <button type="button" onclick="event.stopPropagation(); openRoomWorkspace('${escapeAttr(room.id)}')" class="w-full py-2.5 rounded-xl bg-obsidian-800 hover:bg-gradient-to-l hover:from-gold-500 hover:to-gold-600 text-gold-300 hover:text-obsidian-950 font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                                <span>دخول الغرفة البحثية</span>
+                                <i class="fa-solid fa-arrow-left"></i>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function openRoomWorkspace(roomId) {
+            const room = appState.rooms.find(r => r.id === roomId);
+            if (!room) return;
+
+            appState.activeRoomId = room.id;
+            appState.searchResults = [];
+
+            document.getElementById("lobby-screen").classList.add("hidden");
+            document.getElementById("room-screen").classList.remove("hidden");
+
+            document.getElementById("active-room-title").textContent = room.title;
+            document.getElementById("ideas-textarea").value = room.ideasText || "";
+            updateIdeasCounter();
+            renderDialoguesList();
+
+            document.getElementById("room-search-input").value = "";
+            document.getElementById("room-search-results").innerHTML = "";
+            renderSearchPresets();
+
+            document.getElementById("vault-filter-input").value = "";
+            renderRoomVault();
+
+            document.getElementById("analysis-textarea").value = room.analysisText || "";
+            syncBookFieldsFromRoom();
+            renderBookPages();
+            updateRoomBadges();
+
+            switchRoomTab("ideas");
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function returnToLobby() {
+            persistState();
+            renderLobbyScreen();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function switchRoomTab(tabName) {
+            const validTabs = ["ideas", "search", "vault", "analysis", "book"];
+            const chosen = validTabs.includes(tabName) ? tabName : "ideas";
+            appState.activeTab = chosen;
+
+            validTabs.forEach(t => {
+                const panel = document.getElementById(`tab-panel-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (!panel || !btn) return;
+
+                if (t === chosen) {
+                    panel.classList.remove("hidden");
+                    btn.className = "room-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center gap-2 bg-gold-500 text-obsidian-950 shadow-gold-glow";
+                } else {
+                    panel.classList.add("hidden");
+                    btn.className = "room-tab-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 bg-obsidian-800/90 hover:bg-obsidian-700 text-slate-200 border border-obsidian-700";
+                }
+            });
+
+            if (chosen === "book") {
+                syncBookFieldsFromRoom();
+                renderBookPages();
+            } else if (chosen === "vault") {
+                renderRoomVault();
+            }
+        }
+
+        function updateRoomBadges() {
+            const room = getCurrentRoom();
+            if (!room) return;
+            document.getElementById("badge-vault-count").textContent = room.sources.length;
+            document.getElementById("badge-book-pages").textContent = room.book.pages.length;
+        }
+
+        function openCreateRoomModal() {
+            showDialog({
+                title: "إنشاء غرفة بحث معزولة جديدة",
+                message: "أدخل عنوان الموضوع التاريخي الجديد لإنشاء غرفة مستقلة بمصادرها وكتابها:",
+                icon: "fa-folder-plus",
+                showInput: true,
+                showSubInput: true,
+                placeholder: "عنوان الغرفة البحثية...",
+                confirmText: "إنشاء الغرفة",
+                onConfirm: (titleVal, descVal) => {
+                    const title = String(titleVal || "").trim();
+                    if (!title) {
+                        showToast("يرجى كتابة عنوان للغرفة", "error");
+                        return;
+                    }
+                    const newRoom = normalizeRoom({
+                        id: `room-${Date.now()}`,
+                        title,
+                        description: String(descVal || "").trim() || `بحث تاريخي مستقل حول: ${title} — إعداد ${RESEARCHER_NAME}.`,
+                        createdAt: new Date().toISOString().split("T")[0],
+                        ideasText: "",
+                        dialogues: [],
+                        presets: [
+                            `أهم المصادر والوثائق حول ${title}`,
+                            `اكتشافات وحفريات عن ${title}`,
+                            `الأساطير والروايات حول ${title}`
+                        ],
+                        sources: [],
+                        analysisText: "",
+                        book: {
+                            title,
+                            subtitle: String(descVal || "").trim() || "دراسة تاريخية وأسطورية موثقة",
+                            author: RESEARCHER_NAME,
+                            pages: [
+                                {
+                                    id: `pg-${Date.now()}`,
+                                    heading: "الفصل الأول: مدخل البحث",
+                                    body: ""
+                                }
+                            ]
+                        }
+                    });
+                    appState.rooms.unshift(newRoom);
+                    persistState();
+                    openRoomWorkspace(newRoom.id);
+                    showToast(`تم إنشاء غرفة "${title}" بنجاح`, "success");
+                }
+            });
+        }
+
+        function renameActiveRoom() {
+            const room = getCurrentRoom();
+            if (!room) return;
+            showDialog({
+                title: "تعديل اسم الغرفة البحثية",
+                message: "أدخل الاسم الجديد لهذه الغرفة:",
+                icon: "fa-pen",
+                showInput: true,
+                defaultValue: room.title,
+                confirmText: "حفظ التعديل",
+                onConfirm: (val) => {
+                    const updated = String(val || "").trim();
+                    if (!updated) return;
+                    room.title = updated;
+                    if (!room.book.title || room.book.title === room.title) {
+                        room.book.title = updated;
+                    }
+                    document.getElementById("active-room-title").textContent = room.title;
+                    persistState();
+                    showToast("تم تحديث اسم الغرفة", "success");
+                }
+            });
+        }
+
+        function deleteRoomById(roomId) {
+            const room = appState.rooms.find(r => r.id === roomId);
+            if (!room || appState.rooms.length <= 1) return;
+            showDialog({
+                title: "حذف غرفة البحث؟",
+                message: `سيتم حذف غرفة "${room.title}" وجميع مصادرها وصفحات كتابها نهائياً.`,
+                icon: "fa-triangle-exclamation",
+                confirmText: "حذف الغرفة",
+                onConfirm: () => {
+                    appState.rooms = appState.rooms.filter(r => r.id !== roomId);
+                    persistState();
+                    renderLobbyScreen();
+                    showToast("تم حذف الغرفة", "info");
+                }
+            });
+        }
+
+        // =============================================================
+        // THINKING BOX, AI EVIDENCE SIMULATION & QUICK ACTIONS
+        // =============================================================
+        function onIdeasChange() {
+            const room = getCurrentRoom();
+            if (!room) return;
+            room.ideasText = document.getElementById("ideas-textarea").value;
+            persistState();
+            updateIdeasCounter();
+        }
+
+        function updateIdeasCounter() {
+            const text = document.getElementById("ideas-textarea").value.trim();
+            const words = text ? text.split(/\s+/).length : 0;
+            const chars = text.length;
+            document.getElementById("ideas-counter").textContent = `${words.toLocaleString("ar-EG")} كلمة • ${chars.toLocaleString("ar-EG")} حرف`;
+        }
+
+        function clearIdeasBox() {
+            const room = getCurrentRoom();
+            if (!room || !room.ideasText.trim()) return;
+            showDialog({
+                title: "مسح صفحة الأفكار الحالية؟",
+                message: "سيتم إفراغ مربع الكتابة الحالي فقط دون المساس بالمصادر أو صفحات الكتاب.",
+                icon: "fa-eraser",
+                confirmText: "مسح النص",
+                onConfirm: () => {
+                    room.ideasText = "";
+                    document.getElementById("ideas-textarea").value = "";
+                    persistState();
+                    updateIdeasCounter();
+                }
+            });
+        }
+
+        async function runAIDialogueSimulation() {
+            const room = getCurrentRoom();
+            const btn = document.getElementById("btn-simulate-ai");
+            const idea = document.getElementById("ideas-textarea").value.trim();
+
+            if (!room) return;
+            if (!idea) {
+                showToast("اكتب فكرتك أو تساؤلك في صفحة الأفكار أولاً", "error");
+                return;
+            }
+
+            btn.disabled = true;
+            btn.classList.add("opacity-60");
+            showToast("جاري محاكاة الذكاء الاصطناعي واستحضار الأدلة...", "info");
+
+            try {
+                const reply = await generateHistoricalEvidenceReply(room, idea);
+                room.dialogues.unshift({
+                    id: `dlg-${Date.now()}`,
+                    time: `${new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })} — ${new Date().toLocaleDateString("ar-EG")}`,
+                    idea,
+                    reply
+                });
+                persistState();
+                renderDialoguesList();
+                showToast("تم توليد الرد والأدلة التاريخية بنجاح", "success");
+            } catch (_) {
+                const fallbackReply = buildLocalEvidenceFallback(room, idea);
+                room.dialogues.unshift({
+                    id: `dlg-${Date.now()}`,
+                    time: `${new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })} — ${new Date().toLocaleDateString("ar-EG")}`,
+                    idea,
+                    reply: fallbackReply
+                });
+                persistState();
+                renderDialoguesList();
+                showToast("تم توليد استجابة تحليلية وأدلة مرجعية من قاعدة الغرفة", "success");
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove("opacity-60");
+            }
+        }
+
+        async function generateHistoricalEvidenceReply(room, idea) {
+            const vaultRefs = room.sources.map((s, i) => `${i + 1}. ${s.title} (${s.citation}): ${s.summary}`).join("\n");
+            const prompt = `أنت مستشار تاريخي وأثري تحاور "${RESEARCHER_NAME}" في غرفة "${room.title}".
+المصادر الحالية في الغرفة:
+${vaultRefs || "لا توجد مصادر مسجلة بعد."}
+
+فكرة الباحث:
+"${idea}"
+
+قدّم حواراً علمياً رصيناً بالعربية الفصيحة بدون رموز ماركداون (** أو #)، يضم:
+1. مناقشة مباشرة لفكرة الباحث وربطها بمحور الغرفة.
+2. أدلة تاريخية وأثرية أو علمية موثقة تدعم الفكرة أو تضيء جوانبها.
+3. نقاط ربط يمكن اعتمادها في كتاب الباحث.`;
+
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: prompt }] }],
+                    tools: [{ google_search: {} }]
+                })
+            });
+
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const data = await res.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            if (!text.trim()) throw new Error("Empty response");
+            return text.replace(/\*\*/g, "").replace(/^#+\s*/gm, "").trim();
+        }
+
+        function buildLocalEvidenceFallback(room, idea) {
+            const matchedSources = room.sources.slice(0, 3);
+            const evidenceLines = matchedSources.length > 0
+                ? matchedSources.map((s, idx) => `${idx + 1}. ${s.title} (${s.era}): ${s.summary}`).join("\n")
+                : "1. تتطلب هذه الفرضية مقارنة النصوص والوثائق التاريخية المتعلقة بالموضوع مع الشواهد الأثرية الميدانية للتثبت من التسلسل الزمني والوظيفي.";
+
+            return `قراءة بحثية مقدمة إلى ${RESEARCHER_NAME} حول محور "${room.title}":\n\nتطرح فكرتك زاوية مهمة تتعلق بـ: "${idea}".\n\nالأدلة والشواهد المرتبطة داخل الغرفة:\n${evidenceLines}\n\nالخلاصة المنهجية: يُنصح بتوثيق هذه الفكرة في مخزن المصادر ثم دمجها في فصول الكتاب لإبراز الروابط بين الشواهد المادية والروايات التاريخية.`;
+        }
+
+        function renderDialoguesList() {
+            const room = getCurrentRoom();
+            const list = document.getElementById("ai-dialogue-list");
+            if (!room || !Array.isArray(room.dialogues) || room.dialogues.length === 0) {
+                list.innerHTML = "";
+                return;
+            }
+
+            list.innerHTML = room.dialogues.map((d, idx) => `
+                <article class="glass-card rounded-2xl p-5 sm:p-6 border border-gold-500/25 space-y-4 shadow-card">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-obsidian-800">
+                        <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-gold-300">
+                            <i class="fa-solid fa-scroll text-gold-400"></i>
+                            <span>رد الذكاء الاصطناعي والأدلة التاريخية</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] text-slate-400">${escapeHTML(d.time)}</span>
+                            <button type="button" onclick="deleteDialogueByIndex(${idx})" class="px-2.5 py-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-obsidian-800 transition" title="حذف الرد">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-obsidian-950/75 border-r-4 border-gold-500/60 rounded-l-xl p-3.5 text-xs sm:text-sm text-slate-300">
+                        <div class="font-bold text-gold-300 mb-1">فكرة ${escapeHTML(RESEARCHER_NAME)}:</div>
+                        <div class="whitespace-pre-line">${escapeHTML(d.idea)}</div>
+                    </div>
+
+                    <div class="bg-obsidian-900/60 border border-obsidian-800 rounded-xl p-4 sm:p-5 text-slate-100 font-serif text-base sm:text-lg leading-loose whitespace-pre-line">${escapeHTML(d.reply)}</div>
+
+                    <div class="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+                        <button type="button" onclick="saveDialogueToVault(${idx})" class="px-4 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition flex items-center gap-2">
+                            <i class="fa-solid fa-vault"></i>
+                            <span>إضافة إلى مخزن المصادر</span>
+                        </button>
+                        <button type="button" onclick="sendDialogueToBook(${idx})" class="px-4 py-2 rounded-xl bg-gradient-to-l from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-obsidian-950 font-extrabold text-xs shadow transition flex items-center gap-2">
+                            <i class="fa-solid fa-book-medical"></i>
+                            <span>إضافة مباشرة إلى صفحات الكتاب</span>
+                        </button>
+                    </div>
+                </article>
+            `).join("");
+        }
+
+        function deleteDialogueByIndex(idx) {
+            const room = getCurrentRoom();
+            if (!room) return;
+            room.dialogues.splice(idx, 1);
+            persistState();
+            renderDialoguesList();
+        }
+
+        function saveIdeasToVault() {
+            const room = getCurrentRoom();
+            const text = document.getElementById("ideas-textarea").value.trim();
+            if (!room) return;
+            if (!text) {
+                showToast("اكتب نصاً في صفحة الأفكار أولاً", "error");
+                return;
+            }
+            const titleLine = text.split("\n")[0].slice(0, 60);
+            room.sources.unshift({
+                id: `src-${Date.now()}`,
+                title: `فكرة بحثية: ${titleLine}${text.length > 60 ? "..." : ""}`,
+                type: "ملاحظة الباحث",
+                era: new Date().toLocaleDateString("ar-EG"),
+                citation: `تدوين مباشر — ${RESEARCHER_NAME}`,
+                summary: text
+            });
+            persistState();
+            updateRoomBadges();
+            renderRoomVault();
+            showToast("تمت إضافة النص إلى مخزن مصادر الغرفة", "success");
+        }
+
+        function addIdeasDirectlyToBook() {
+            const text = document.getElementById("ideas-textarea").value.trim();
+            if (!text) {
+                showToast("اكتب النص المراد إضافته إلى الكتاب أولاً", "error");
+                return;
+            }
+            appendTextToBookPages(text, `مبحث — ${RESEARCHER_NAME}`);
+            switchRoomTab("book");
+        }
+
+        function saveDialogueToVault(idx) {
+            const room = getCurrentRoom();
+            const d = room?.dialogues?.[idx];
+            if (!d) return;
+            room.sources.unshift({
+                id: `src-${Date.now()}`,
+                title: `أدلة مستخلصة: ${d.idea.slice(0, 48)}${d.idea.length > 48 ? "..." : ""}`,
+                type: "دراسة علمية",
+                era: new Date().toLocaleDateString("ar-EG"),
+                citation: `حوار بحثي وأدلة — ${RESEARCHER_NAME}`,
+                summary: d.reply
+            });
+            persistState();
+            updateRoomBadges();
+            renderRoomVault();
+            showToast("تمت إضافة الأدلة إلى مخزن مصادر الغرفة", "success");
+        }
+
+        function sendDialogueToBook(idx) {
+            const room = getCurrentRoom();
+            const d = room?.dialogues?.[idx];
+            if (!d) return;
+            const payload = `محور الفكرة: ${d.idea}\n\n${d.reply}`;
+            appendTextToBookPages(payload, `تحليل وأدلة — ${RESEARCHER_NAME}`);
+            switchRoomTab("book");
+        }
+
+        // =============================================================
+        // ROOM SEARCH ENGINE & SOURCE VAULT
+        // =============================================================
+        function renderSearchPresets() {
+            const room = getCurrentRoom();
+            const box = document.getElementById("room-preset-queries");
+            if (!room || !box) return;
+
+            box.innerHTML = `<span class="text-xs text-slate-400 ml-1">استعلامات مقترحة:</span>` + room.presets.map(q => `
+                <button type="button" onclick="runPresetSearch('${escapeAttr(q)}')" class="px-3.5 py-2 rounded-full bg-obsidian-800 hover:bg-gold-500/20 text-slate-200 hover:text-gold-300 border border-obsidian-700 text-xs font-medium transition">
+                    ${escapeHTML(q)}
+                </button>
+            `).join("");
+        }
+
+        function runPresetSearch(query) {
+            document.getElementById("room-search-input").value = query;
+            fetchRoomSearchResults(query);
+        }
+
+        function handleRoomSearch(e) {
+            e.preventDefault();
+            const q = document.getElementById("room-search-input").value.trim();
+            if (!q) {
+                showToast("أدخل كلمة أو موضوعاً للبحث", "error");
+                return;
+            }
+            fetchRoomSearchResults(q);
+        }
+
+        async function fetchRoomSearchResults(query) {
+            const room = getCurrentRoom();
+            const btn = document.getElementById("btn-room-search");
+            const container = document.getElementById("room-search-results");
+            if (!room) return;
+
+            btn.disabled = true;
+            btn.classList.add("opacity-60");
+            container.innerHTML = `
+                <div class="glass-card rounded-2xl p-6 text-xs text-gold-300 col-span-full flex items-center gap-3">
+                    <i class="fa-solid fa-spinner fa-spin text-base"></i>
+                    <span>جاري البحث عن المصادر والأدلة المتعلقة بـ "${escapeHTML(query)}"...</span>
+                </div>
+            `;
+
+            try {
+                const prompt = `أنت محرك بحث تاريخي وأثري. ابحث عن "${query}" ضمن الغرفة "${room.title}".
+أعد مصفوفة JSON حصراً من 4 عناصر بهذا الشكل:
+[
+  {
+    "title": "عنوان المصدر أو الدليل",
+    "type": "مخطوطة / بردية | أثري | دراسة علمية | أسطورة / نص ديني",
+    "era": "الحقبة أو التاريخ",
+    "citation": "اسم المرجع أو البعثة أو الباحث",
+    "summary": "شرح موجز ودقيق للمصدر وأهميته البحثية"
+  }
+]`;
+
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        tools: [{ google_search: {} }]
+                    })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+                const match = rawText.match(/\[[\s\S]*\]/);
+                if (!match) throw new Error("Invalid JSON");
+                appState.searchResults = JSON.parse(match[0]);
+            } catch (_) {
+                appState.searchResults = buildFallbackSearchResults(room, query);
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove("opacity-60");
+                renderSearchResultsCards(query);
+            }
+        }
+
+        function buildFallbackSearchResults(room, query) {
+            return [
+                {
+                    title: `وثيقة وشواهد حول: ${query}`,
+                    type: "مخطوطة / بردية",
+                    era: "العصور التاريخية القديمة",
+                    citation: `أرشيف ${room.title} — ${RESEARCHER_NAME}`,
+                    summary: `ملف استقصائي يجمع النصوص والروايات المتصلة بـ "${query}" ويدرس دلالاتها التاريخية والرمزية ضمن سياق "${room.title}".`
+                },
+                {
+                    title: `معطيات الكشف الميداني لـ ${query}`,
+                    type: "أثري",
+                    era: "دراسات الآثار والحفريات",
+                    citation: `تقارير المسح الأثري — ${RESEARCHER_NAME}`,
+                    summary: `مراجعة للشواهد المادية والمعمارية المرتبطة بـ "${query}" ومدى تطابقها مع السجلات المكتوبة.`
+                },
+                {
+                    title: `مقاربة علمية وتقنية لـ ${query}`,
+                    type: "دراسة علمية",
+                    era: "الأبحاث المعاصرة",
+                    citation: `ملفات التحليل العلمي — ${RESEARCHER_NAME}`,
+                    summary: `تحليل منهجي يربط الظواهر الهندسية أو الجغرافية المرتبطة بـ "${query}" بالمعطيات العلمية الحديثة.`
+                },
+                {
+                    title: `الدلالة الأسطورية والرمزية لـ ${query}`,
+                    type: "أسطورة / نص ديني",
+                    era: "التراث والأساطير القديمة",
+                    citation: `سجل الأساطير والرموز — ${RESEARCHER_NAME}`,
+                    summary: `دراسة الرموز والمفاهيم الأسطورية المرتبطة بـ "${query}" وكيف انعكست في المعتقدات والعمارة.`
+                }
+            ];
+        }
+
+        function renderSearchResultsCards(query) {
+            const room = getCurrentRoom();
+            const container = document.getElementById("room-search-results");
+            if (!room) return;
+
+            container.innerHTML = appState.searchResults.map((item, idx) => {
+                const alreadySaved = room.sources.some(s => s.title.trim() === String(item.title || "").trim());
+                return `
+                    <article class="glass-card rounded-2xl p-5 border border-obsidian-700 flex flex-col justify-between gap-4 shadow-card">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <span class="px-2.5 py-0.5 rounded bg-gold-500/15 text-gold-300 font-bold">${escapeHTML(item.type || "مصدر")}</span>
+                                <span class="text-slate-400">${escapeHTML(item.era || "")}</span>
+                            </div>
+                            <h4 class="text-base font-extrabold text-white leading-snug">${escapeHTML(item.title || query)}</h4>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${escapeHTML(item.summary || "")}</p>
+                            <div class="text-xs text-gold-300/85 bg-obsidian-950/75 rounded-lg px-3 py-2">
+                                المرجع: ${escapeHTML(item.citation || RESEARCHER_NAME)}
+                            </div>
+                        </div>
+
+                        <button type="button" id="search-add-btn-${idx}" onclick="addSearchResultToVault(${idx})" ${alreadySaved ? "disabled" : ""} class="w-full py-2.5 rounded-xl text-xs font-extrabold transition ${alreadySaved ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30" : "bg-gradient-to-l from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-obsidian-950 shadow"}">
+                            ${alreadySaved ? "✓ مضاف إلى مخزن الغرفة" : "+ إضافة إلى مخزن المصادر"}
+                        </button>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function addSearchResultToVault(idx) {
+            const room = getCurrentRoom();
+            const item = appState.searchResults[idx];
+            if (!room || !item) return;
+
+            if (!room.sources.some(s => s.title.trim() === String(item.title || "").trim())) {
+                room.sources.unshift({
+                    id: `src-${Date.now()}-${idx}`,
+                    title: String(item.title || "مصدر بحثي"),
+                    type: String(item.type || "أثري"),
+                    era: String(item.era || "حقبة تاريخية"),
+                    citation: String(item.citation || RESEARCHER_NAME),
+                    summary: String(item.summary || "")
+                });
+                persistState();
+                updateRoomBadges();
+                renderRoomVault();
+            }
+
+            const btn = document.getElementById(`search-add-btn-${idx}`);
+            if (btn) {
+                btn.disabled = true;
+                btn.className = "w-full py-2.5 rounded-xl text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30";
+                btn.textContent = "✓ مضاف إلى مخزن الغرفة";
+            }
+            showToast("تمت إضافة المصدر إلى مخزن الغرفة", "success");
+        }
+
+        function openAddSourceModal() {
+            document.getElementById("new-src-title").value = "";
+            document.getElementById("new-src-type").value = "مخطوطة / بردية";
+            document.getElementById("new-src-era").value = "";
+            document.getElementById("new-src-citation").value = RESEARCHER_NAME;
+            document.getElementById("new-src-summary").value = "";
+            const modal = document.getElementById("add-source-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeAddSourceModal() {
+            const modal = document.getElementById("add-source-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function submitManualSource() {
+            const room = getCurrentRoom();
+            const title = document.getElementById("new-src-title").value.trim();
+            const type = document.getElementById("new-src-type").value;
+            const era = document.getElementById("new-src-era").value.trim() || "تاريخ قديم";
+            const citation = document.getElementById("new-src-citation").value.trim() || RESEARCHER_NAME;
+            const summary = document.getElementById("new-src-summary").value.trim();
+
+            if (!room) return;
+            if (!title || !summary) {
+                showToast("يرجى إدخال عنوان المصدر وملخصه", "error");
+                return;
+            }
+
+            room.sources.unshift({
+                id: `src-${Date.now()}`,
+                title,
+                type,
+                era,
+                citation,
+                summary
+            });
+            persistState();
+            updateRoomBadges();
+            renderRoomVault();
+            closeAddSourceModal();
+            showToast("تم حفظ المصدر الجديد في مخزن الغرفة", "success");
+        }
+
+        function renderRoomVault() {
+            const room = getCurrentRoom();
+            const grid = document.getElementById("room-vault-grid");
+            if (!room || !grid) return;
+
+            updateRoomBadges();
+            const filterText = (document.getElementById("vault-filter-input")?.value || "").trim().toLowerCase();
+
+            const filtered = room.sources.filter(s => {
+                if (!filterText) return true;
+                const hay = `${s.title} ${s.type} ${s.era} ${s.citation} ${s.summary}`.toLowerCase();
+                return hay.includes(filterText);
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full glass-card rounded-2xl p-10 text-center text-slate-400 text-sm">
+                        لا توجد مصادر مطابقة في هذه الغرفة. يمكنك البحث وجلب المصادر أو إضافتها يدوياً.
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(src => {
+                const actualIndex = room.sources.findIndex(x => x.id === src.id);
+                return `
+                    <article class="glass-card rounded-2xl p-5 border border-obsidian-700 flex flex-col justify-between gap-4 shadow-card">
+                        <div class="space-y-2.5">
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <span class="px-2.5 py-0.5 rounded bg-gold-500/15 text-gold-300 font-bold">${escapeHTML(src.type)}</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-slate-400">${escapeHTML(src.era)}</span>
+                                    <button type="button" onclick="deleteVaultSource('${escapeAttr(src.id)}')" class="px-2 py-1 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-obsidian-800 transition" title="حذف المصدر">
+                                        <i class="fa-solid fa-trash-can text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <h4 class="text-base font-extrabold text-white">${escapeHTML(src.title)}</h4>
+                            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed whitespace-pre-line">${escapeHTML(src.summary)}</p>
+                            <div class="text-xs text-gold-300/85 bg-obsidian-950/75 rounded-lg px-3 py-2">
+                                المرجع: ${escapeHTML(src.citation)}
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="sendVaultSourceToBook(${actualIndex})" class="w-full py-2.5 rounded-xl bg-obsidian-800 hover:bg-gold-500 text-gold-300 hover:text-obsidian-950 border border-gold-500/30 text-xs font-extrabold transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-book-medical"></i>
+                            <span>إدراج في صفحات الكتاب</span>
+                        </button>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function deleteVaultSource(srcId) {
+            const room = getCurrentRoom();
+            if (!room) return;
+            room.sources = room.sources.filter(s => s.id !== srcId);
+            persistState();
+            renderRoomVault();
+            showToast("تم حذف المصدر من الغرفة", "info");
+        }
+
+        function sendVaultSourceToBook(idx) {
+            const room = getCurrentRoom();
+            const src = room?.sources?.[idx];
+            if (!src) return;
+            const formatted = `${src.title} (${src.type} — ${src.era})\n\n${src.summary}\n\nالمرجع: ${src.citation}`;
+            appendTextToBookPages(formatted, src.title);
+            switchRoomTab("book");
+        }
+
+        // =============================================================
+        // CROSS-SOURCE DEDUCTION & SYNTHESIS
+        // =============================================================
+        async function synthesizeRoomSources(forceRegenerate = false) {
+            const room = getCurrentRoom();
+            if (!room) return;
+
+            switchRoomTab("analysis");
+
+            if (!forceRegenerate && room.analysisText && room.analysisText.trim().length > 0) {
+                document.getElementById("analysis-textarea").value = room.analysisText;
+                return;
+            }
+
+            showToast("جاري ربط ومقاطعة مصادر الغرفة واستخلاص النتيجة...", "info");
+
+            const sourcesBlock = room.sources.map((s, i) =>
+                `[${i + 1}] ${s.title} (${s.type} | ${s.era}) — المرجع: ${s.citation}\n${s.summary}`
+            ).join("\n\n");
+
+            try {
+                const prompt = `أنت محلل تاريخي أكاديمي تعد دراسة لـ "${RESEARCHER_NAME}" حول "${room.title}".
+أفكار الباحث:
+${room.ideasText || "لا توجد ملاحظات إضافية."}
+
+مصادر الغرفة:
+${sourcesBlock || "لا توجد مصادر مضافة بعد."}
+
+اكتب نصاً تحليلياً مترابطاً باللغة العربية الفصيحة بدون رموز ماركداون (** أو #) يربط الأدلة بعضها ببعض ويبرز النتائج المستفادة.`;
+
+                const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+                if (!reply.trim()) throw new Error("Empty analysis");
+                room.analysisText = reply.replace(/\*\*/g, "").replace(/^#+\s*/gm, "").trim();
+            } catch (_) {
+                const titles = room.sources.map(s => `«${s.title}»`).join("، ");
+                room.analysisText = `تحليل وربط مصادر غرفة (${room.title})\nإعداد: ${RESEARCHER_NAME}\n\nبمراجعة المصادر المتوفرة في هذه الغرفة (${room.sources.length} مصدر${titles ? ": " + titles : ""})، يظهر تقاطع واضح يدعم بناء رؤية متماسكة حول جوهر القضية التاريخية وربط الوثائق والشواهد بعضها ببعض ضمن سياق البحث.`;
+            }
+
+            persistState();
+            document.getElementById("analysis-textarea").value = room.analysisText;
+            showToast("تم استخلاص الاستنتاج التحليلي بنجاح", "success");
+        }
+
+        function saveAnalysisEdit() {
+            const room = getCurrentRoom();
+            if (!room) return;
+            room.analysisText = document.getElementById("analysis-textarea").value;
+            persistState();
+        }
+
+        function sendAnalysisToBook() {
+            const room = getCurrentRoom();
+            const text = (document.getElementById("analysis-textarea").value || room?.analysisText || "").trim();
+            if (!text) {
+                showToast("لا يوجد نص تحليل لإدراجه في الكتاب", "error");
+                return;
+            }
+            appendTextToBookPages(text, `الاستنتاج والتحليل — ${RESEARCHER_NAME}`);
+            switchRoomTab("book");
+        }
+
+        // =============================================================
+        // ANCIENT EGYPTIAN BOOK STUDIO, ~300-WORD PAGES & MOBILE PDF
+        // =============================================================
+        function syncBookFieldsFromRoom() {
+            const room = getCurrentRoom();
+            if (!room) return;
+            document.getElementById("book-topic-input").value = room.book.title || room.title;
+            document.getElementById("book-subtitle-input").value = room.book.subtitle || room.description || "";
+            document.getElementById("book-author-input").value = room.book.author || RESEARCHER_NAME;
+        }
+
+        function onBookMetaChange() {
+            const room = getCurrentRoom();
+            if (!room) return;
+            room.book.title = document.getElementById("book-topic-input").value;
+            room.book.subtitle = document.getElementById("book-subtitle-input").value;
+            const authorVal = document.getElementById("book-author-input").value.trim();
+            room.book.author = authorVal || RESEARCHER_NAME;
+            persistState();
+            renderBookPages();
+        }
+
+        function appendTextToBookPages(rawText, chapterHeading = "فصل جديد") {
+            const room = getCurrentRoom();
+            if (!room) return;
+
+            const chunks = splitTextIntoWordChunks(rawText, PAGE_WORD_TARGET);
+            let targetPage = room.book.pages[room.book.pages.length - 1];
+
+            if (!targetPage) {
+                targetPage = { id: `pg-${Date.now()}`, heading: chapterHeading, body: "" };
+                room.book.pages.push(targetPage);
+            } else if (!targetPage.body.trim()) {
+                targetPage.heading = chapterHeading;
+            }
+
+            chunks.forEach((chunk, idx) => {
+                const currentWords = countWords(targetPage.body);
+                const chunkWords = countWords(chunk);
+                if (currentWords > 0 && currentWords + chunkWords > PAGE_WORD_TARGET) {
+                    targetPage = {
+                        id: `pg-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 5)}`,
+                        heading: `${chapterHeading} (تابع)`,
+                        body: chunk
+                    };
+                    room.book.pages.push(targetPage);
+                } else {
+                    targetPage.body = targetPage.body ? `${targetPage.body}\n\n${chunk}` : chunk;
+                }
+            });
+
+            persistState();
+            updateRoomBadges();
+            renderBookPages();
+            showToast(`تمت الإضافة إلى صفحات الكتاب وتوزيعها (~${PAGE_WORD_TARGET} كلمة/صفحة) باسم (${room.book.author})`, "success");
+        }
+
+        function autoPaginateBook() {
+            const room = getCurrentRoom();
+            if (!room || !Array.isArray(room.book.pages)) return;
+
+            const rebuiltPages = [];
+            room.book.pages.forEach((pg, idx) => {
+                const baseHeading = pg.heading || `الفصل ${idx + 1}`;
+                const chunks = splitTextIntoWordChunks(pg.body || "", PAGE_WORD_TARGET);
+                if (chunks.length === 0) {
+                    rebuiltPages.push({
+                        id: pg.id || `pg-${Date.now()}-${idx}`,
+                        heading: baseHeading,
+                        body: ""
+                    });
+                } else {
+                    chunks.forEach((chunk, cIdx) => {
+                        rebuiltPages.push({
+                            id: `pg-${Date.now()}-${idx}-${cIdx}-${Math.random().toString(36).slice(2, 5)}`,
+                            heading: cIdx === 0 ? baseHeading : `${baseHeading} (تابع)`,
+                            body: chunk
+                        });
+                    });
+                }
+            });
+
+            room.book.pages = rebuiltPages.length > 0 ? rebuiltPages : [{ id: `pg-${Date.now()}`, heading: "الفصل الأول", body: "" }];
+            persistState();
+            updateRoomBadges();
+            renderBookPages();
+            showToast(`تم توزيع الكتاب على ${room.book.pages.length} صفحة مناسبة للطباعة`, "success");
+        }
+
+        function splitTextIntoWordChunks(text, limit) {
+            const clean = String(text || "").trim();
+            if (!clean) return [];
+            const paragraphs = clean.split(/\n+/).map(p => p.trim()).filter(Boolean);
+            const chunks = [];
+            let current = "";
+
+            paragraphs.forEach(para => {
+                const words = para.split(/\s+/);
+                if (words.length > limit) {
+                    if (current) {
+                        chunks.push(current);
+                        current = "";
+                    }
+                    for (let i = 0; i < words.length; i += limit) {
+                        chunks.push(words.slice(i, i + limit).join(" "));
+                    }
+                    return;
+                }
+
+                if (countWords(current) + words.length > limit && current) {
+                    chunks.push(current);
+                    current = para;
+                } else {
+                    current = current ? `${current}\n\n${para}` : para;
+                }
+            });
+
+            if (current) chunks.push(current);
+            return chunks;
+        }
+
+        function addBookPage() {
+            const room = getCurrentRoom();
+            if (!room) return;
+            const num = room.book.pages.length + 1;
+            room.book.pages.push({
+                id: `pg-${Date.now()}`,
+                heading: `المبحث ${num}`,
+                body: ""
+            });
+            persistState();
+            updateRoomBadges();
+            renderBookPages();
+            showToast(`تمت إضافة الصفحة رقم (${num})`, "success");
+        }
+
+        function insertBibliographyPage() {
+            const room = getCurrentRoom();
+            if (!room) return;
+            if (!room.sources || room.sources.length === 0) {
+                showToast("لا توجد مصادر في مخزن الغرفة لإدراجها", "error");
+                return;
+            }
+            const refText = room.sources.map((s, i) =>
+                `${i + 1}. ${s.title} (${s.type} — ${s.era}). المرجع: ${s.citation}. ${s.summary}`
+            ).join("\n\n");
+            appendTextToBookPages(refText, "ثبت المصادر والمراجع الموثقة");
+            switchRoomTab("book");
+        }
+
+        function onBookPageEdit(index, field, value) {
+            const room = getCurrentRoom();
+            if (!room || !room.book.pages[index]) return;
+            room.book.pages[index][field] = value;
+            persistState();
+
+            if (field === "body") {
+                const badge = document.getElementById(`sheet-word-badge-${index}`);
+                if (badge) {
+                    const wc = countWords(value);
+                    badge.textContent = `${wc} / ~${PAGE_WORD_TARGET} كلمة`;
+                    badge.className = wc > PAGE_WORD_TARGET
+                        ? "text-[11px] font-sans font-bold text-amber-800"
+                        : "text-[11px] font-sans text-stone-600";
+                }
+            }
+        }
+
+        function removeBookPage(index) {
+            const room = getCurrentRoom();
+            if (!room || room.book.pages.length <= 1) {
+                showToast("يجب أن يحتوي الكتاب على صفحة واحدة على الأقل", "error");
+                return;
+            }
+            room.book.pages.splice(index, 1);
+            persistState();
+            updateRoomBadges();
+            renderBookPages();
+            showToast("تم حذف الصفحة وتحديث الترقيم تلقائياً", "info");
+        }
+
+        function renderBookPages() {
+            const room = getCurrentRoom();
+            const container = document.getElementById("book-sheets-container");
+            if (!room || !container) return;
+
+            const topicTitle = room.book.title || room.title;
+            const subtitle = room.book.subtitle || room.description || "";
+            const author = room.book.author || RESEARCHER_NAME;
+            const year = new Date().getFullYear();
+            const totalPages = room.book.pages.length;
+
+            const coverSheetHTML = `
+                <div class="book-sheet" style="padding: 1rem;">
+                    <div class="royal-egypt-cover">
+                        <div class="space-y-2 pt-1">
+                            <div class="cartouche-badge">
+                                <span>𓏏𓊪 𓊹𓊹𓊹</span>
+                                <span>أرشيف الأساطير المصرية القديمة</span>
+                            </div>
+                            <div class="text-amber-300 text-2xl pt-1" aria-hidden="true">☥</div>
+                            <div class="w-24 h-0.5 bg-gradient-to-r from-transparent via-amber-400 to-transparent mx-auto"></div>
+                        </div>
+
+                        <div class="my-auto py-6 px-2 space-y-4">
+                            <div class="text-xs font-sans font-bold text-amber-300/85">مـخـطـوطـة بـحـثـيـة مـوثـقـة</div>
+                            <h1 class="text-2xl sm:text-4xl font-bold text-amber-200 leading-snug">
+                                ${escapeHTML(topicTitle)}
+                            </h1>
+                            <div class="text-amber-400/80 text-xs tracking-widest">✦ 𓊹 ✦</div>
+                            <p class="text-base sm:text-lg text-amber-50/90 max-w-md mx-auto leading-relaxed">
+                                ${escapeHTML(subtitle)}
+                            </p>
+                        </div>
+
+                        <div class="space-y-2.5 pb-1">
+                            <div class="inline-block px-6 py-2.5 rounded-xl border border-amber-400/60 bg-lapis-950/85">
+                                <div class="text-[11px] font-sans text-amber-300/80">تأليف وتحقيق ودراسة</div>
+                                <div class="text-xl sm:text-2xl font-bold text-amber-200">${escapeHTML(author)}</div>
+                            </div>
+                            <div class="text-[11px] font-sans font-bold text-amber-200/85">
+                                محفوظة الحقوق البحثية لـ ${escapeHTML(author)} © ${year}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const pagesHTML = room.book.pages.map((pg, idx) => {
+                const pageNumber = idx + 1;
+                const wc = countWords(pg.body);
+                const over = wc > PAGE_WORD_TARGET;
+
+                return `
+                    <div class="book-sheet">
+                        <div class="myth-frame">
+                            <div>
+                                <div class="flex items-center justify-between gap-2 text-[11px] font-sans text-stone-600 border-b border-amber-800/25 pb-1.5 mb-4">
+                                    <span class="font-bold text-amber-950 truncate max-w-[58%]">${escapeHTML(topicTitle)}</span>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <span id="sheet-word-badge-${idx}" class="text-[11px] font-sans ${over ? "font-bold text-amber-800" : "text-stone-600"}">${wc} / ~${PAGE_WORD_TARGET} كلمة</span>
+                                        ${totalPages > 1 ? `
+                                            <button type="button" onclick="removeBookPage(${idx})" class="px-1.5 py-0.5 rounded text-rose-700 hover:text-rose-950 hover:bg-rose-100/60 transition" title="حذف الصفحة">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        ` : ""}
+                                    </div>
+                                </div>
+
+                                <input type="text" value="${escapeAttr(pg.heading)}" oninput="onBookPageEdit(${idx}, 'heading', this.value)" class="w-full bg-transparent text-lg sm:text-xl font-bold text-stone-950 border-r-4 border-amber-700 pr-2.5 mb-3 outline-none focus:bg-amber-100/40 rounded-l" placeholder="عنوان الفصل أو المبحث...">
+
+                                <textarea oninput="onBookPageEdit(${idx}, 'body', this.value)" rows="15" class="w-full bg-transparent text-stone-900 font-serif text-base sm:text-[17.5px] leading-[1.85] text-justify outline-none resize-none focus:bg-amber-100/25 rounded p-0.5" placeholder="اكتب نص الصفحة هنا (~300 كلمة مناسبة للطباعة)...">${escapeHTML(pg.body)}</textarea>
+                            </div>
+
+                            <div class="pt-2.5 mt-3 border-t border-amber-800/25 flex items-center justify-between text-[11px] font-sans text-stone-700">
+                                <span>حقوق البحث لـ <strong>${escapeHTML(author)}</strong> ©</span>
+                                <span class="px-2.5 py-0.5 rounded-full bg-amber-900/10 text-amber-950 font-extrabold border border-amber-800/25">
+                                    صفحة ${pageNumber} من ${totalPages}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            container.innerHTML = coverSheetHTML + pagesHTML;
+        }
+
+        // =============================================================
+        // TRUE ARABIC PDF DOWNLOAD FOR MOBILE (IPHONE / ANDROID) & PRINT
+        // =============================================================
+        function setBookPdfBanner(message, percent, show = true) {
+            const banner = document.getElementById("book-pdf-banner");
+            const txt = document.getElementById("book-pdf-status-text");
+            const bar = document.getElementById("book-pdf-progress-bar");
+            if (!banner || !txt || !bar) return;
+            if (show) {
+                banner.classList.remove("hidden");
+            } else {
+                banner.classList.add("hidden");
+            }
+            txt.textContent = message;
+            bar.style.width = `${Math.max(0, Math.min(100, percent))}%`;
+        }
+
+        function buildPrintableBookHTML(room) {
+            const topicTitle = room.book.title || room.title;
+            const subtitle = room.book.subtitle || room.description || "";
+            const author = room.book.author || RESEARCHER_NAME;
+            const year = new Date().getFullYear();
+            const totalPages = room.book.pages.length;
+
+            const coverHtml = `
+                <div class="print-page-item" style="padding: 8mm;">
+                    <div class="royal-egypt-cover">
+                        <div style="padding-top:4px;">
+                            <div class="cartouche-badge" style="font-size:11px; margin-bottom:6px;">
+                                <span>𓏏𓊪 𓊹𓊹𓊹</span>
+                                <span>أرشيف الأساطير المصرية القديمة</span>
+                            </div>
+                            <div style="color:#f5dc98; font-size:22px;">☥</div>
+                        </div>
+
+                        <div style="margin:auto 0; padding:10px;">
+                            <div style="font-family:'Tajawal',sans-serif; font-size:10px; color:#fcd34d; margin-bottom:8px;">مـخـطـوطـة بـحـثـيـة مـوثـقـة</div>
+                            <h1 style="font-size:26px; font-weight:700; color:#fde68a; line-height:1.35; margin-bottom:12px;">
+                                ${escapeHTML(topicTitle)}
+                            </h1>
+                            <p style="font-size:14.5px; color:#fef3c7; max-width:410px; margin:0 auto; line-height:1.65;">
+                                ${escapeHTML(subtitle)}
+                            </p>
+                        </div>
+
+                        <div style="padding-bottom:6px;">
+                            <div style="display:inline-block; padding:9px 22px; border:1px solid rgba(245,158,11,0.7); background:rgba(6,17,36,0.85); border-radius:8px; margin-bottom:8px;">
+                                <div style="font-family:'Tajawal',sans-serif; font-size:10px; color:#fcd34d;">تأليف وتحقيق ودراسة</div>
+                                <div style="font-size:19px; font-weight:700; color:#fde68a;">${escapeHTML(author)}</div>
+                            </div>
+                            <div style="font-family:'Tajawal',sans-serif; font-size:10px; font-weight:700; color:#fef3c7;">
+                                محفوظة الحقوق البحثية لـ ${escapeHTML(author)} © ${year}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const pagesHtml = room.book.pages.map((pg, idx) => {
+                const pageNum = idx + 1;
+                const paragraphs = String(pg.body || "")
+                    .split(/\n+/)
+                    .map(p => p.trim())
+                    .filter(Boolean)
+                    .map(p => `<p style="margin-bottom:8px; text-align:justify; font-size:14.5px; line-height:1.8; color:#1c1917;">${escapeHTML(p)}</p>`)
+                    .join("");
+
+                return `
+                    <div class="print-page-item">
+                        <div class="myth-frame">
+                            <div>
+                                <div style="display:flex; justify-content:space-between; font-family:'Tajawal',sans-serif; font-size:10px; color:#57534e; border-bottom:1px solid rgba(138,96,20,0.25); padding-bottom:5px; margin-bottom:12px;">
+                                    <span style="font-weight:700; color:#451a03;">${escapeHTML(topicTitle)}</span>
+                                    <span>${escapeHTML(author)}</span>
+                                </div>
+                                <h2 style="font-size:17.5px; font-weight:700; color:#0c0a09; border-right:3px solid #b45309; padding-right:9px; margin-bottom:11px;">
+                                    ${escapeHTML(pg.heading)}
+                                </h2>
+                                <div>${paragraphs}</div>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; font-family:'Tajawal',sans-serif; font-size:10px; color:#44403c; border-top:1px solid rgba(138,96,20,0.25); padding-top:6px; margin-top:10px;">
+                                <span>حقوق البحث لـ <strong>${escapeHTML(author)}</strong> ©</span>
+                                <span style="font-weight:800; color:#0c0a09;">صفحة ${pageNum} من ${totalPages}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            return coverHtml + pagesHtml;
+        }
+
+        // Renders every book sheet into a crisp Arabic canvas image, builds a multi-page PDF Blob,
+        // triggers download AND opens mobile-friendly preview/share modal (ideal for iPhone Files)
+        async function downloadArabicBookPDF() {
+            const room = getCurrentRoom();
+            const btn = document.getElementById("btn-download-phone-pdf");
+            if (!room) return;
+
+            btn.disabled = true;
+            btn.classList.add("opacity-60");
+
+            const totalSheets = 1 + (room.book.pages?.length || 1);
+
+            try {
+                setBookPdfBanner(`جاري تجهيز ${totalSheets} صفحة عربية عالية الدقة لملف PDF...`, 10, true);
+
+                const pageImages = [];
+                const previewDataUrls = [];
+
+                for (let i = 0; i < totalSheets; i++) {
+                    const pct = 15 + Math.round(((i + 1) / totalSheets) * 65);
+                    setBookPdfBanner(`جاري رسم الصفحة ${i + 1} من ${totalSheets} بالخط العربي والهوية المصرية...`, pct, true);
+
+                    const canvas = await renderSheetToArabicCanvas(room, i);
+                    const jpgDataUrl = canvas.toDataURL("image/jpeg", 0.92);
+                    previewDataUrls.push(jpgDataUrl);
+
+                    const base64Data = jpgDataUrl.split(",")[1];
+                    const binaryStr = atob(base64Data);
+                    const bytes = new Uint8Array(binaryStr.length);
+                    for (let b = 0; b < binaryStr.length; b++) {
+                        bytes[b] = binaryStr.charCodeAt(b);
+                    }
+                    pageImages.push({
+                        bytes,
+                        width: canvas.width,
+                        height: canvas.height
+                    });
+                }
+
+                setBookPdfBanner("جاري تجميع صفحات الكتاب في ملف PDF واحد جاهز للحفظ...", 88, true);
+                const pdfBlob = assembleMultiPageJPEGToPDFBlob(pageImages);
+
+                const safeSlug = (room.book.title || room.title)
+                    .replace(/[^\u0600-\u06FFa-zA-Z0-9_-]+/g, "_")
+                    .replace(/^_+|_+$/g, "")
+                    .slice(0, 40) || "Book";
+                const fileName = `${safeSlug}_Abdullah_Ahmed.pdf`;
+
+                appState.lastPdfBlob = pdfBlob;
+                appState.lastPdfFileName = fileName;
+
+                // Attempt direct download link
+                try {
+                    const url = URL.createObjectURL(pdfBlob);
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = fileName;
+                    link.style.display = "none";
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setTimeout(() => URL.revokeObjectURL(url), 6000);
+                } catch (_) {}
+
+                setBookPdfBanner(`✓ تم تجهيز ملف PDF العربي (${fileName}) — يمكنك مشاركته أو حفظه مباشرة في تطبيق الملفات.`, 100, true);
+                openPdfPreviewModal(fileName, previewDataUrls);
+                showToast("تم تجهيز ملف PDF بنجاح", "success");
+            } catch (_) {
+                setBookPdfBanner("تم فتح نافذة الطباعة / الحفظ كـ PDF لضمان حفظ الكتاب على هاتفك.", 100, true);
+                openStandalonePrintWindowFromCurrentRoom();
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove("opacity-60");
+            }
+        }
+
+        function openPdfPreviewModal(fileName, dataUrls) {
+            const modal = document.getElementById("pdf-preview-modal");
+            const fnEl = document.getElementById("pdf-modal-filename");
+            const listEl = document.getElementById("pdf-preview-pages-list");
+            if (!modal || !listEl) return;
+
+            if (fnEl) fnEl.textContent = fileName;
+            listEl.innerHTML = dataUrls.map((src, idx) => `
+                <div class="rounded-xl overflow-hidden border border-gold-500/30 bg-obsidian-950">
+                    <div class="px-3 py-1.5 text-[11px] font-bold text-gold-300 bg-obsidian-900 flex items-center justify-between">
+                        <span>${idx === 0 ? "غلاف الكتاب الفرعوني" : `صفحة ${idx} من ${dataUrls.length - 1}`}</span>
+                        <span>${RESEARCHER_NAME}</span>
+                    </div>
+                    <img src="${src}" alt="معاينة صفحة الكتاب" class="w-full h-auto block">
+                </div>
+            `).join("");
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closePdfPreviewModal() {
+            const modal = document.getElementById("pdf-preview-modal");
+            if (!modal) return;
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        async function shareGeneratedPdfBlob() {
+            if (!appState.lastPdfBlob) {
+                showToast("يرجى الضغط على «تنزيل PDF للهاتف» أولاً", "error");
+                return;
+            }
+            const fileName = appState.lastPdfFileName || "Book_Abdullah_Ahmed.pdf";
+
+            try {
+                const fileObj = new File([appState.lastPdfBlob], fileName, { type: "application/pdf" });
+                if (navigator.canShare && navigator.canShare({ files: [fileObj] }) && navigator.share) {
+                    await navigator.share({
+                        files: [fileObj],
+                        title: fileName,
+                        text: `مخطوطة بحثية — ${RESEARCHER_NAME}`
+                    });
+                    showToast("تمت مشاركة ملف PDF بنجاح", "success");
+                    return;
+                }
+            } catch (err) {
+                if (err && err.name === "AbortError") return;
+            }
+
+            // Fallback: open blob in new tab or trigger download
+            const url = URL.createObjectURL(appState.lastPdfBlob);
+            const opened = window.open(url, "_blank");
+            if (!opened) {
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+            setTimeout(() => URL.revokeObjectURL(url), 8000);
+        }
+
+        // Draws an exact high-DPI RTL Arabic page (Cover or Content Page) onto an HTML5 Canvas
+        async function renderSheetToArabicCanvas(room, sheetIndex) {
+            if (document.fonts && document.fonts.ready) {
+                try { await document.fonts.ready; } catch (_) {}
+            }
+
+            const width = 960;
+            const height = 1360;
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+
+            const topicTitle = room.book.title || room.title;
+            const subtitle = room.book.subtitle || room.description || "";
+            const author = room.book.author || RESEARCHER_NAME;
+            const year = new Date().getFullYear();
+
+            ctx.direction = "rtl";
+            ctx.textAlign = "right";
+
+            if (sheetIndex === 0) {
+                const grad = ctx.createLinearGradient(0, 0, width, height);
+                grad.addColorStop(0, "#081429");
+                grad.addColorStop(0.55, "#0f2446");
+                grad.addColorStop(1, "#071122");
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, width, height);
+
+                ctx.strokeStyle = "#d4a338";
+                ctx.lineWidth = 6;
+                ctx.strokeRect(36, 36, width - 72, height - 72);
+
+                ctx.strokeStyle = "rgba(245, 220, 152, 0.55)";
+                ctx.lineWidth = 2;
+                ctx.strokeRect(52, 52, width - 104, height - 104);
+
+                ctx.textAlign = "center";
+                ctx.fillStyle = "rgba(212, 163, 56, 0.16)";
+                roundRectFill(ctx, width / 2 - 230, 96, 460, 52, 26);
+                ctx.strokeStyle = "#f5dc98";
+                ctx.lineWidth = 2;
+                roundRectStroke(ctx, width / 2 - 230, 96, 460, 52, 26);
+
+                ctx.fillStyle = "#f5dc98";
+                ctx.font = "bold 22px 'Tajawal', sans-serif";
+                ctx.fillText("𓏏𓊪 𓊹𓊹𓊹  أرشيف الأساطير المصرية القديمة", width / 2, 130);
+
+                ctx.fillStyle = "#e6be5c";
+                ctx.font = "bold 46px 'Amiri', serif";
+                ctx.fillText("☥", width / 2, 220);
+
+                ctx.fillStyle = "#fde68a";
+                ctx.font = "bold 52px 'Amiri', serif";
+                const titleLines = wrapCanvasText(ctx, topicTitle, width - 180);
+                let ty = 370;
+                titleLines.forEach(line => {
+                    ctx.fillText(line, width / 2, ty);
+                    ty += 74;
+                });
+
+                ctx.fillStyle = "#e6be5c";
+                ctx.font = "bold 24px 'Amiri', serif";
+                ctx.fillText("✦   𓊹   ✦", width / 2, ty + 18);
+
+                ctx.fillStyle = "#fef3c7";
+                ctx.font = "28px 'Amiri', serif";
+                const subLines = wrapCanvasText(ctx, subtitle, width - 210);
+                let sy = ty + 78;
+                subLines.slice(0, 5).forEach(line => {
+                    ctx.fillText(line, width / 2, sy);
+                    sy += 42;
+                });
+
+                roundRectFill(ctx, width / 2 - 280, height - 255, 560, 118, 18);
+                ctx.strokeStyle = "rgba(245, 220, 152, 0.7)";
+                ctx.lineWidth = 2;
+                roundRectStroke(ctx, width / 2 - 280, height - 255, 560, 118, 18);
+
+                ctx.fillStyle = "#fcd34d";
+                ctx.font = "bold 19px 'Tajawal', sans-serif";
+                ctx.fillText("تأليف وتحقيق ودراسة", width / 2, height - 214);
+
+                ctx.fillStyle = "#fde68a";
+                ctx.font = "bold 36px 'Amiri', serif";
+                ctx.fillText(author, width / 2, height - 162);
+
+                ctx.fillStyle = "#fef3c7";
+                ctx.font = "bold 20px 'Tajawal', sans-serif";
+                ctx.fillText(`محفوظة الحقوق البحثية لـ ${author} © ${year}`, width / 2, height - 92);
+
+                return canvas;
+            }
+
+            const pageIdx = sheetIndex - 1;
+            const pg = room.book.pages[pageIdx] || { heading: "", body: "" };
+            const pageNum = pageIdx + 1;
+            const totalPages = room.book.pages.length;
+
+            ctx.fillStyle = "#fbf5e6";
+            ctx.fillRect(0, 0, width, height);
+
+            ctx.fillStyle = "#0b1d3a";
+            ctx.fillRect(width - 18, 0, 18, height);
+
+            ctx.strokeStyle = "rgba(138, 96, 20, 0.42)";
+            ctx.lineWidth = 3;
+            ctx.strokeRect(44, 44, width - 106, height - 88);
+
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#451a03";
+            ctx.font = "bold 20px 'Tajawal', sans-serif";
+            ctx.fillText(topicTitle.slice(0, 52), width - 74, 86);
+
+            ctx.textAlign = "left";
+            ctx.fillStyle = "#57534e";
+            ctx.font = "bold 19px 'Tajawal', sans-serif";
+            ctx.fillText(author, 74, 86);
+
+            ctx.strokeStyle = "rgba(138, 96, 20, 0.25)";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(74, 106);
+            ctx.lineTo(width - 74, 106);
+            ctx.stroke();
+
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#b45309";
+            ctx.fillRect(width - 82, 134, 8, 40);
+
+            ctx.fillStyle = "#0c0a09";
+            ctx.font = "bold 30px 'Amiri', serif";
+            ctx.fillText(pg.heading || `الفصل ${pageNum}`, width - 102, 163);
+
+            ctx.fillStyle = "#1c1917";
+            ctx.font = "25px 'Amiri', serif";
+            const maxTextWidth = width - 156;
+            let cursorY = 224;
+            const bottomLimit = height - 115;
+
+            const paras = String(pg.body || "").split(/\n+/).map(p => p.trim()).filter(Boolean);
+            for (const para of paras) {
+                const lines = wrapCanvasText(ctx, para, maxTextWidth);
+                for (const line of lines) {
+                    if (cursorY > bottomLimit) break;
+                    ctx.fillText(line, width - 78, cursorY);
+                    cursorY += 40;
+                }
+                cursorY += 14;
+                if (cursorY > bottomLimit) break;
+            }
+
+            ctx.strokeStyle = "rgba(138, 96, 20, 0.25)";
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(74, height - 86);
+            ctx.lineTo(width - 74, height - 86);
+            ctx.stroke();
+
+            ctx.textAlign = "right";
+            ctx.fillStyle = "#44403c";
+            ctx.font = "bold 19px 'Tajawal', sans-serif";
+            ctx.fillText(`حقوق البحث لـ ${author} ©`, width - 74, height - 52);
+
+            ctx.textAlign = "left";
+            ctx.fillStyle = "#0c0a09";
+            ctx.font = "bold 20px 'Tajawal', sans-serif";
+            ctx.fillText(`صفحة ${pageNum} من ${totalPages}`, 74, height - 52);
+
+            return canvas;
+        }
+
+        function wrapCanvasText(ctx, text, maxWidth) {
+            const words = String(text || "").split(/\s+/).filter(Boolean);
+            if (words.length === 0) return [];
+            const lines = [];
+            let current = words[0];
+
+            for (let i = 1; i < words.length; i++) {
+                const testLine = `${current} ${words[i]}`;
+                if (ctx.measureText(testLine).width <= maxWidth) {
+                    current = testLine;
+                } else {
+                    lines.push(current);
+                    current = words[i];
+                }
+            }
+            lines.push(current);
+            return lines;
+        }
+
+        function roundRectFill(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, r);
+            ctx.fill();
+        }
+
+        function roundRectStroke(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, r);
+            ctx.stroke();
+        }
+
+        function assembleMultiPageJPEGToPDFBlob(pages) {
+            const encoder = new TextEncoder();
+            const chunks = [];
+            const offsets = [0];
+            let byteLength = 0;
+
+            const pushStr = (str) => {
+                const arr = encoder.encode(str);
+                chunks.push(arr);
+                byteLength += arr.length;
+            };
+
+            const pushBytes = (arr) => {
+                chunks.push(arr);
+                byteLength += arr.length;
+            };
+
+            const totalObjects = 2 + pages.length * 3;
+            const objects = new Array(totalObjects + 1).fill(null);
+
+            const pageObjectIds = [];
+            for (let i = 0; i < pages.length; i++) {
+                const imgId = 3 + i * 3;
+                const cntId = 4 + i * 3;
+                const pgId = 5 + i * 3;
+                pageObjectIds.push(pgId);
+
+                const img = pages[i];
+                const pdfW = 420;
+                const pdfH = 595;
+
+                objects[imgId] = {
+                    header: `<< /Type /XObject /Subtype /Image /Width ${img.width} /Height ${img.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.bytes.length} >>\nstream\n`,
+                    raw: img.bytes,
+                    footer: `\nendstream`
+                };
+
+                const streamCmd = `q ${pdfW} 0 0 ${pdfH} 0 0 cm /Im${i + 1} Do Q\n`;
+                objects[cntId] = {
+                    text: `<< /Length ${streamCmd.length} >>\nstream\n${streamCmd}endstream`
+                };
+
+                objects[pgId] = {
+                    text: `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pdfW} ${pdfH}] /Resources << /XObject << /Im${i + 1} ${imgId} 0 R >> >> /Contents ${cntId} 0 R >>`
+                };
+            }
+
+            objects[1] = { text: `<< /Type /Catalog /Pages 2 0 R >>` };
+            objects[2] = { text: `<< /Type /Pages /Kids [${pageObjectIds.map(id => `${id} 0 R`).join(" ")}] /Count ${pageObjectIds.length} >>` };
+
+            pushStr("%PDF-1.4\n");
+
+            for (let id = 1; id <= totalObjects; id++) {
+                offsets[id] = byteLength;
+                pushStr(`${id} 0 obj\n`);
+                const obj = objects[id];
+                if (obj.raw) {
+                    pushStr(obj.header);
+                    pushBytes(obj.raw);
+                    pushStr(obj.footer);
+                } else {
+                    pushStr(obj.text);
+                }
+                pushStr(`\nendobj\n`);
+            }
+
+            const xrefOffset = byteLength;
+            pushStr(`xref\n0 ${totalObjects + 1}\n`);
+            pushStr(`0000000000 65535 f \n`);
+            for (let id = 1; id <= totalObjects; id++) {
+                pushStr(`${String(offsets[id]).padStart(10, "0")} 00000 n \n`);
+            }
+
+            pushStr(`trailer\n<< /Size ${totalObjects + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`);
+
+            return new Blob(chunks, { type: "application/pdf" });
+        }
+
+        function printBookDocument() {
+            const room = getCurrentRoom();
+            if (!room) return;
+
+            const htmlContent = buildPrintableBookHTML(room);
+            const staging = document.getElementById("print-staging-area");
+            staging.innerHTML = htmlContent;
+            staging.classList.remove("hidden");
+
+            setBookPdfBanner("جاري فتح نافذة الطباعة / الحفظ كـ PDF (على iPhone كبّر المعاينة بإصبعين ثم شارك ← حفظ في الملفات)...", 65, true);
+
+            try {
+                window.print();
+                setBookPdfBanner("تم استدعاء نافذة الطباعة. إذا لم تظهر مباشرة، يمكنك فتح المعاينة المستقلة أدناه.", 100, true);
+            } catch (_) {
+                openStandalonePrintWindowFromCurrentRoom();
+            } finally {
+                setTimeout(() => {
+                    staging.classList.add("hidden");
+                }, 1500);
+            }
+        }
+
+        function openStandalonePrintWindowFromCurrentRoom() {
+            const room = getCurrentRoom();
+            if (!room) return;
+            const bodyHtml = buildPrintableBookHTML(room);
+            const docStr = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${escapeHTML(room.book.title || room.title)}</title><link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet"><style>body{margin:0;padding:12px;background:#e5e7eb;font-family:'Amiri',serif}.print-page-item{width:148mm;max-width:100%;min-height:204mm;margin:0 auto 14px auto;padding:10mm;background:#fbf5e6;box-sizing:border-box;page-break-after:always;break-after:page}.royal-egypt-cover{height:184mm;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(165deg,#081429,#0f2446,#071122);color:#fdfaf2;border:3px double #d4a338;padding:18px;text-align:center;box-sizing:border-box}.cartouche-badge{display:inline-flex;gap:8px;padding:6px 16px;border-radius:999px;border:1px solid #f5dc98;color:#f5dc98;font-family:'Tajawal',sans-serif;font-size:12px}.myth-frame{height:184mm;display:flex;flex-direction:column;justify-content:space-between;border:1.5px solid rgba(138,96,20,0.35);padding:12px;box-sizing:border-box}@media print{body{background:#fff;padding:0}.no-print{display:none}.print-page-item{margin:0;box-shadow:none}}</style></head><body><div class="no-print" style="text-align:center;margin-bottom:12px;"><button onclick="window.print()" style="padding:12px 24px;font-family:'Tajawal',sans-serif;font-weight:800;background:#d4a338;color:#07080d;border:none;border-radius:12px;cursor:pointer;font-size:14px;">طباعة / حفظ كـ PDF</button></div>${bodyHtml}</body></html>`;
+
+            const printWin = window.open("", "_blank");
+            if (printWin) {
+                printWin.document.open();
+                printWin.document.write(docStr);
+                printWin.document.close();
+                return;
+            }
+
+            const blob = new Blob([docStr], { type: "text/html;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            window.location.href = url;
+        }
+
+        // =============================================================
+        // GMAIL BACKUP, EXPORT & IMPORT
+        // =============================================================
+        function openGmailModal() {
+            document.getElementById("gmail-email-input").value = appState.gmail || "";
+            refreshGmailUI();
+            const modal = document.getElementById("gmail-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeGmailModal() {
+            const modal = document.getElementById("gmail-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function saveGmailAddress() {
+            const val = document.getElementById("gmail-email-input").value.trim();
+            if (val && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val)) {
+                showToast("يرجى إدخال بريد إلكتروني صحيح", "error");
+                return;
+            }
+            appState.gmail = val;
+            try {
+                localStorage.setItem(GMAIL_KEY, JSON.stringify({ email: appState.gmail, updatedAt: new Date().toISOString() }));
+            } catch (_) {}
+            persistState();
+            refreshGmailUI();
+            showToast(val ? `تم حفظ حساب جيميل: ${val}` : "تم تحديث إعدادات جيميل", "success");
+        }
+
+        function refreshGmailUI() {
+            const lbl = document.getElementById("lobby-gmail-label");
+            const note = document.getElementById("gmail-status-note");
+            if (lbl) lbl.textContent = appState.gmail ? `جيميل: ${appState.gmail}` : "حساب جيميل";
+            if (note) {
+                note.textContent = appState.gmail
+                    ? `✓ الحساب المرتبط حالياً: ${appState.gmail} — الحفظ التلقائي مفعّل.`
+                    : "لم يتم إدخال بريد جيميل بعد. يمكنك حفظه لتضمينه في نسخك الاحتياطية.";
+            }
+        }
+
+        function downloadGmailBackupFile() {
+            const tag = appState.gmail ? appState.gmail.split("@")[0].replace(/[^a-zA-Z0-9_-]/g, "_") : "Gmail";
+            const payload = {
+                researcher: RESEARCHER_NAME,
+                gmail: appState.gmail || null,
+                exportedAt: new Date().toISOString(),
+                rooms: appState.rooms
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Gmail_Archive_${tag}_Abdullah_Ahmed_${new Date().toISOString().split("T")[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast("تم تنزيل نسخة حساب جيميل الاحتياطية", "success");
+        }
+
+        function composeGmailSummary() {
+            const active = getCurrentRoom();
+            const roomsList = active ? [active] : appState.rooms;
+            const summary = roomsList.map(r => {
+                const pagesCount = r.book?.pages?.length || 1;
+                const firstBody = (r.book?.pages?.[0]?.body || r.analysisText || r.ideasText || "").slice(0, 400);
+                return `الغرفة: ${r.title}\nالباحث: ${RESEARCHER_NAME}\nالمصادر: ${r.sources.length} | الصفحات: ${pagesCount}\nمقتطف:\n${firstBody}`;
+            }).join("\n\n--------------------\n\n");
+
+            const to = appState.gmail ? encodeURIComponent(appState.gmail) : "";
+            const su = encodeURIComponent(`أرشيف الأسرار — ملخص أبحاث ${RESEARCHER_NAME}`);
+            const body = encodeURIComponent(summary);
+            window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${su}&body=${body}`, "_blank", "noopener,noreferrer");
+            showToast("تم فتح مسودة الرسالة في Gmail", "info");
+        }
+
+        function copySummaryToClipboard() {
+            const active = getCurrentRoom();
+            const roomsList = active ? [active] : appState.rooms;
+            const text = roomsList.map(r => `الغرفة: ${r.title} (${RESEARCHER_NAME}) — المصادر: ${r.sources.length}، الصفحات: ${r.book.pages.length}`).join("\n");
+
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand("copy");
+                showToast("تم نسخ ملخص البحث إلى الحافظة", "success");
+            } catch (_) {
+                showToast("تعذر النسخ التلقائي", "error");
+            }
+            document.body.removeChild(ta);
+        }
+
+        function exportAllBackup() {
+            const blob = new Blob([JSON.stringify(appState.rooms, null, 2)], { type: "application/json;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Archive_Backup_Abdullah_Ahmed_${new Date().toISOString().split("T")[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            showToast("تم تصدير النسخة الاحتياطية بنجاح", "success");
+        }
+
+        function handleBackupImport(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const rawRooms = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.rooms) ? parsed.rooms : null);
+                    if (!rawRooms || rawRooms.length === 0) throw new Error("Empty rooms");
+                    appState.rooms = rawRooms.map(normalizeRoom);
+                    if (parsed && typeof parsed.gmail === "string" && parsed.gmail) {
+                        appState.gmail = parsed.gmail;
+                        refreshGmailUI();
+                    }
+                    persistState();
+                    renderLobbyScreen();
+                    showToast("تمت استعادة الأرشيف والغرف بنجاح", "success");
+                } catch (_) {
+                    showToast("تعذر قراءة ملف النسخة الاحتياطية", "error");
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = "";
+        }
+
+        // =============================================================
+        // UTILITIES, DIALOGS & TOASTS
+        // =============================================================
+        function countWords(str) {
+            const clean = String(str || "").trim();
+            return clean ? clean.split(/\s+/).length : 0;
+        }
+
+        function escapeHTML(str) {
+            if (str === null || str === undefined) return "";
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function escapeAttr(str) {
+            return escapeHTML(str).replace(/`/g, "&#96;");
+        }
+
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toast-container");
+            const el = document.createElement("div");
+            const styles = {
+                success: "bg-obsidian-900 border-emerald-500/50 text-emerald-300",
+                error: "bg-obsidian-900 border-rose-500/50 text-rose-300",
+                info: "bg-obsidian-900 border-gold-500/50 text-gold-300"
+            };
+            const icons = {
+                success: "fa-circle-check text-emerald-400",
+                error: "fa-circle-exclamation text-rose-400",
+                info: "fa-sparkles text-gold-400"
+            };
+            el.className = `flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-bold transition-all duration-300 ${styles[type] || styles.info}`;
+            el.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} shrink-0"></i><span>${escapeHTML(message)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.classList.add("opacity-0");
+                setTimeout(() => el.remove(), 300);
+            }, 3400);
+        }
+
+        function showDialog({ title, message, icon = "fa-scroll", showInput = false, showSubInput = false, placeholder = "", defaultValue = "", confirmText = "تأكيد", onConfirm }) {
+            const modal = document.getElementById("custom-modal");
+            document.getElementById("modal-title").textContent = title;
+            document.getElementById("modal-message").textContent = message;
+            document.getElementById("modal-icon").className = `fa-solid ${icon}`;
+
+            const inputsBox = document.getElementById("modal-inputs");
+            const mainInput = document.getElementById("modal-input-main");
+            const subInput = document.getElementById("modal-input-sub");
+
+            if (showInput) {
+                inputsBox.classList.remove("hidden");
+                mainInput.placeholder = placeholder;
+                mainInput.value = defaultValue;
+                if (showSubInput) {
+                    subInput.classList.remove("hidden");
+                    subInput.value = "";
+                } else {
+                    subInput.classList.add("hidden");
+                }
+            } else {
+                inputsBox.classList.add("hidden");
+            }
+
+            const confirmBtn = document.getElementById("modal-confirm-btn");
+            const cancelBtn = document.getElementById("modal-cancel-btn");
+            confirmBtn.textContent = confirmText;
+
+            const closeDialog = () => {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            };
+
+            cancelBtn.onclick = closeDialog;
+            confirmBtn.onclick = () => {
+                const v1 = mainInput.value;
+                const v2 = subInput.value;
+                closeDialog();
+                if (typeof onConfirm === "function") onConfirm(v1, v2);
+            };
+
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            if (showInput) {
+                setTimeout(() => mainInput.focus(), 60);
+            }
+        }
+
+        window.addEventListener("DOMContentLoaded", initArchiveApp);
+    </script>
+</body>
+</html>
